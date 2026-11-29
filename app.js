@@ -1,0 +1,166 @@
+"use strict";
+
+const siteName = "电路笔记";
+const categoryNames = new Map(categories.map(category => [category.id, category.title]));
+const hero = document.querySelector(".hero");
+const categoryNav = document.querySelector("#categories");
+const learningPath = document.querySelector("#learning-path");
+const notebook = document.querySelector("#notebook");
+const heading = document.querySelector("#section-title");
+const sectionMeta = document.querySelector("#section-meta");
+const articleList = document.querySelector("#articles");
+const reader = document.querySelector("#reader");
+const searchDialog = document.querySelector("#search-dialog");
+const searchButton = document.querySelector("#open-search");
+const searchInput = document.querySelector("#search-input");
+const searchResults = document.querySelector("#search-results");
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function link(className, href, value) {
+  const node = element("a", className, value);
+  node.href = href;
+  return node;
+}
+
+function articleMeta(article) {
+  return [article.date, article.duration].filter(Boolean).join(" · ");
+}
+
+for (const category of categories) {
+  const categoryLink = link("category-link", "#category/" + category.id);
+  const icon = element("span", "category-icon", category.icon);
+  icon.setAttribute("aria-hidden", "true");
+  categoryLink.append(icon, element("span", "", category.title));
+  categoryNav.append(categoryLink);
+}
+
+function makeRow(article) {
+  const row = link("article-row", "#article/" + article.id);
+  const titleGroup = element("div");
+  titleGroup.append(
+    element("span", "article-label", categoryNames.get(article.category)),
+    element("h3", "", article.title)
+  );
+  row.append(titleGroup, element("span", "article-meta", article.date || article.duration));
+  return row;
+}
+
+function makeList(items) {
+  const list = element("div", "article-list");
+  list.append(...items.map(makeRow));
+  return list;
+}
+
+function showReadingPage(article, navigate) {
+  hero.hidden = categoryNav.hidden = notebook.hidden = learningPath.hidden = true;
+  reader.hidden = false;
+  const back = link("reader-back", "#category/" + article.category, "返回" + categoryNames.get(article.category));
+  const label = element("span", "article-label", categoryNames.get(article.category));
+  const title = element("h1", "", article.title);
+  title.id = "article-title";
+  title.tabIndex = -1;
+  const body = element("div", "reader-body");
+  for (const [subtitle, copy] of article.sections) {
+    body.append(element("h2", "", subtitle), element("p", "", copy));
+  }
+  if (article.practice) {
+    const practice = element("aside", "practice");
+    practice.append(element("h2", "", "动手练习"), element("p", "", article.practice));
+    body.append(practice);
+  }
+  if (article.source) {
+    const source = element("p");
+    source.append(link("", article.source.url, article.source.title));
+    body.append(source);
+  }
+  const labelRow = element("div");
+  labelRow.append(label);
+  reader.replaceChildren(back, labelRow, title, element("div", "article-meta", articleMeta(article)),
+    element("p", "reader-summary", article.summary), body);
+  document.title = article.title + " | " + siteName;
+  if (navigate) {
+    title.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+function showNotebook(category, showAll, navigate, goToList) {
+  reader.hidden = true;
+  hero.hidden = categoryNav.hidden = notebook.hidden = false;
+  learningPath.hidden = Boolean(category || showAll);
+  for (const entry of categoryNav.querySelectorAll("a")) {
+    const selected = category && entry.hash === "#category/" + category.id;
+    if (selected) entry.setAttribute("aria-current", "page");
+    else entry.removeAttribute("aria-current");
+  }
+
+  const items = category ? articles.filter(article => article.category === category.id) : articles;
+  heading.textContent = category ? category.title : showAll ? "全部文章" : "最近更新";
+  sectionMeta.textContent = category ? category.description : "共 " + articles.length + " 篇";
+  document.title = category ? category.title + " | " + siteName : siteName;
+  if (category || showAll) {
+    articleList.replaceChildren(makeList(items));
+  } else {
+    const [feature, ...others] = items;
+    const grid = element("div", "home-grid");
+    const card = link("feature-card", "#article/" + feature.id);
+    card.append(element("span", "article-label", categoryNames.get(feature.category)),
+      element("h3", "", feature.title), element("p", "", feature.summary),
+      element("span", "article-meta", articleMeta(feature)));
+    grid.append(card, makeList(others.slice(0, 4)));
+    articleList.replaceChildren(grid, link("list-more", "#notebook", "浏览全部文章"));
+  }
+
+  if (goToList) {
+    if (navigate) heading.focus({ preventScroll: true });
+    (category ? categoryNav : notebook).scrollIntoView({ block: "start" });
+  } else if (navigate) {
+    window.scrollTo(0, 0);
+  }
+}
+
+function route(navigate) {
+  const [page, id] = window.location.hash.slice(1).split("/");
+  const article = page === "article" && articles.find(item => item.id === id);
+  if (article) {
+    showReadingPage(article, navigate);
+    return;
+  }
+  const category = page === "category" && categories.find(item => item.id === id);
+  const showAll = page === "notebook";
+  showNotebook(category, showAll, navigate, category || showAll);
+}
+
+function renderSearch() {
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  if (!query) {
+    searchResults.replaceChildren(element("p", "", "可以搜索标题、栏目或正文。"));
+    return;
+  }
+  const terms = query.split(/\s+/);
+  const matches = articles.filter(article => {
+    const index = [article.title, article.summary, categoryNames.get(article.category),
+      ...article.sections.flat(), article.practice].join(" ").toLocaleLowerCase();
+    return terms.every(term => index.includes(term));
+  });
+  searchResults.replaceChildren(matches.length ? makeList(matches) : element("p", "", "没有找到相关文章，试试更短的关键词。"));
+}
+
+searchButton.addEventListener("click", () => {
+  searchInput.value = "";
+  renderSearch();
+  searchDialog.showModal();
+});
+searchInput.addEventListener("input", renderSearch);
+searchResults.addEventListener("click", event => {
+  if (event.target.closest("a")) searchDialog.close();
+});
+window.addEventListener("hashchange", () => route(true));
+route(false);
+

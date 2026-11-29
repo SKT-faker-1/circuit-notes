@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f1e7">
+  <meta name="description" content="电路笔记，汇集行业新闻、硬件入门、PCB 实践、专业课、每周复盘和技术英语。">
+  <title>电路笔记</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="content.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#notebook">跳到内容</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" aria-label="电路笔记首页">
+        <span class="brand-icon" aria-hidden="true"><i></i></span>
+        <span>电路笔记</span>
+      </a>
+      <nav class="header-nav" aria-label="站点导航">
+        <a href="#home">首页</a>
+        <a href="#notebook">全部文章</a>
+      </nav>
+      <button class="search-button" type="button" id="open-search" aria-label="搜索文章">
+        <span class="magnifier" aria-hidden="true"></span><span class="search-label">搜索</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span></span>电子硬件学习笔记</p>
+        <h1 id="hero-title">把硬件<span>学明白。</span></h1>
+        <p class="hero-description">从读懂一张原理图，到做出第一块板。<br class="desktop-break">在这里看行业新闻、学电路、做练习。</p>
+        <a class="primary-button" href="#article/first-board">开始 PCB 入门</a>
+      </div>
+      <figure class="hero-figure">
+        <img src="pcb-hero.jpg" alt="微控制器和金色走线的深绿色电路板特写" width="1320" height="880" fetchpriority="high">
+        <figcaption>印制电路板 · PCB</figcaption>
+      </figure>
+    </section>
+
+    <nav class="categories" aria-label="文章栏目" id="categories"></nav>
+
+    <section class="learning-path" id="learning-path" aria-labelledby="path-title">
+      <div>
+        <h2 id="path-title">跟着做一块小板</h2>
+        <p>从画图到上电，把第一次练习做完。</p>
+      </div>
+      <ol>
+        <li><a href="#article/first-board">画 LED 小板</a></li>
+        <li><a href="#article/before-fabrication">打板前检查</a></li>
+        <li><a href="#article/multimeter-basics">用万用表测量</a></li>
+      </ol>
+    </section>
+
+    <section class="notebook" id="notebook" aria-labelledby="section-title">
+      <div class="section-head">
+        <h2 id="section-title" tabindex="-1">最近更新</h2>
+        <p id="section-meta"></p>
+      </div>
+      <div id="articles"></div>
+    </section>
+
+    <section class="reader" id="reader" hidden aria-labelledby="article-title"></section>
+    <noscript><p>请启用 JavaScript，查看站内文章和栏目。</p></noscript>
+  </main>
+
+  <footer class="wrap site-footer">
+    <a class="brand footer-brand" href="#home"><span class="brand-icon" aria-hidden="true"><i></i></span><span>电路笔记</span></a>
+    <a href="#home">回到首页</a>
+  </footer>
+
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="dialog-header">
+      <h2 id="search-title">搜索文章</h2>
+      <form method="dialog"><button type="submit" class="close-button" aria-label="关闭搜索">×</button></form>
+    </div>
+    <label class="sr-only" for="search-input">输入关键词</label>
+    <input id="search-input" type="search" placeholder="试试 PCB、模电或数据手册" autocomplete="off" autofocus>
+    <div id="search-results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>
+
