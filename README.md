@@ -12,3 +12,14 @@
 GitHub Pages 从 `main` 的根目录发布。Jekyll 将 Markdown 转成网站使用的 `articles-index.json`。可在线确认首页、专栏和文章页。保留 Markdown 的文件名可维持已有文章链接。
 
 首页主图 `pcb-industrial.jpg` 为生成的石墨色 PCB 工业微距图，采用红色侧光。实战图 `pcb-hero.jpg` 为生成的深绿色 PCB 图。
+
+页面照片由图像生成工具制作，压缩后保存在 `images/`。
+
+| 文件 | 画面设计 |
+| --- | --- |
+| `industrial-surface.jpg` | 磨砂玻璃、银灰阳极铝和淡色布线，中央留作标题区。 |
+| `topic-news.jpg` | 半导体装配线上的精密贴片机械，带暗红侧光。 |
+| `topic-hardware.jpg` | 蓝灰色测试台上的示波器、探针和实验电路板。 |
+| `topic-pcb.jpg` | 深青色电路板上的金属焊盘、走线和镀孔。 |
+| `topic-weekly.jpg` | 工作台上的方格实验本、铅笔和铜色样板。 |
+| `topic-english.jpg` | 技术数据手册、铅笔和带金属引脚的集成电路。 |
