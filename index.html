@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f5f7">
-  <meta name="description" content="硬件杂谈笔记，汇集行业新闻、硬件入门、PCB 实践、专业课、每周复盘和技术英语。">
+  <meta name="theme-color" content="#eef2f6">
+  <meta name="description" content="硬件杂谈笔记，汇集每日新闻、硬件知识、PCB知识、每周总结和英语学习。">
   <title>硬件杂谈笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=publishing-1">
-  <script src="content.js" defer></script>
-  <script src="article-markdown.js" defer></script>
-  <script src="app.js?v=publishing-3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=finish-1">
+  <script src="content.js?v=topics-1" defer></script>
+  <script src="article-markdown.js?v=topics-1" defer></script>
+  <script src="app.js?v=finish-1" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#notebook">跳到内容</a>
@@ -87,32 +87,32 @@
         <p>先读懂电路，再做测量和设计。每个阶段都可以打开一篇笔记动手练习。</p>
       </header>
       <ol class="roadmap-list">
-        <li>
+        <li data-category="hardware">
           <h2>先看懂电源、负载和地</h2>
           <p>沿着电流路径读原理图，再认识板上的测试点。</p>
           <a href="#article/note-hardware-circuit-basics">认识电源、负载和地</a>
           <a href="#article/multimeter-basics">用万用表测电压和通断</a>
         </li>
-        <li>
+        <li data-category="hardware">
           <h2>理解器件怎样配合</h2>
           <p>用去耦电容和运放两个例子，把器件接法和课本知识对应起来。</p>
           <a href="#article/decoupling">去耦电容怎么放</a>
           <a href="#article/op-amp">理解运放的虚短</a>
         </li>
-        <li>
+        <li data-category="pcb">
           <h2>做出第一块 PCB</h2>
           <p>从 LED 小板的原理图出发，完成布局、布线和打板检查。</p>
           <a href="#article/first-board">画一块 LED 小板</a>
           <a href="#article/before-fabrication">按清单检查生产文件</a>
         </li>
-        <li>
+        <li data-category="weekly">
           <h2>读手册，做复盘</h2>
           <p>用数据手册核对设计条件，再把练习过程记录下来。</p>
           <a href="#article/datasheet-terms">读懂数据手册的常用术语</a>
           <a href="#article/week-one">开始第 1 周学习计划</a>
         </li>
       </ol>
-      <a class="secondary-button" href="#category/hardware">浏览全部硬件学习文章</a>
+      <a class="secondary-button" href="#category/hardware">浏览全部硬件知识</a>
     </section>
     <noscript><p class="wrap">请启用 JavaScript，查看站内文章和栏目。</p></noscript>
   </main>

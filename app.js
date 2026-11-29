@@ -51,8 +51,19 @@ function newestFirst(first, second) {
   return String(second.date ?? "").localeCompare(String(first.date ?? ""));
 }
 
+function currentCategory(id) {
+  return id === "courses" ? "hardware" : id;
+}
+
+function categoryLabel(id) {
+  const label = element("span", "article-label", categoryNames.get(id));
+  label.dataset.category = id;
+  return label;
+}
+
 for (const category of categories) {
   const categoryLink = link("category-link", "#category/" + category.id);
+  categoryLink.dataset.category = category.id;
   const icon = element("span", "category-icon", category.icon);
   icon.setAttribute("aria-hidden", "true");
   const detail = element("span", "category-detail");
@@ -64,9 +75,10 @@ for (const category of categories) {
 
 function makeRow(article) {
   const row = link("article-row", articleHref(article.id));
+  row.dataset.category = article.category;
   const titleGroup = element("div");
   titleGroup.append(
-    element("span", "article-label", categoryNames.get(article.category)),
+    categoryLabel(article.category),
     element("h3", "", article.title)
   );
   row.append(titleGroup, element("span", "article-meta", article.date || article.duration));
@@ -82,8 +94,9 @@ function makeList(items) {
 
 function showReadingPage(article, navigate) {
   showSections(reader);
+  reader.dataset.category = article.category;
   const back = link("reader-back", "#category/" + article.category, "返回" + categoryNames.get(article.category));
-  const label = element("span", "article-label", categoryNames.get(article.category));
+  const label = categoryLabel(article.category);
   const title = element("h1", "", article.title);
   title.id = "article-title";
   title.tabIndex = -1;
@@ -137,7 +150,8 @@ function showNotebook(category, showAll, navigate, scrollTarget) {
     const [feature, ...others] = items;
     const grid = element("div", "home-grid");
     const card = link("feature-card", articleHref(feature.id));
-    card.append(element("span", "article-label", categoryNames.get(feature.category)),
+    card.dataset.category = feature.category;
+    card.append(categoryLabel(feature.category),
       element("h3", "", feature.title), element("p", "", feature.summary),
       element("span", "article-meta", articleMeta(feature)));
     grid.append(card, makeList(others.slice(0, 4)));
@@ -173,7 +187,7 @@ function route(navigate) {
     showReadingPage(article, navigate);
     return;
   }
-  const category = page === "category" && categories.find(item => item.id === id);
+  const category = page === "category" && categories.find(item => item.id === currentCategory(id));
   const showAll = page === "notebook";
   const scrollTarget = page === "topics" ? topics : category || showAll ? notebook : null;
   showNotebook(category, showAll, navigate, scrollTarget);
@@ -214,7 +228,7 @@ async function loadArticles() {
     const ids = new Set(articles.map(article => article.id));
     const notes = [];
     for (const article of published) {
-      if (!article || !categoryNames.has(article.category) || typeof article.title !== "string" ||
+      if (!article || !categoryNames.has(currentCategory(article.category)) || typeof article.title !== "string" ||
           typeof article.html !== "string" || typeof article.id !== "string" || ids.has(article.id)) continue;
       const idPrefix = "note-" + article.category + "-";
       if (!article.id.startsWith(idPrefix) || article.id.length === idPrefix.length) continue;
@@ -224,7 +238,8 @@ async function loadArticles() {
       template.innerHTML = article.html;
       const { textContent: searchText } = template.content;
       ids.add(article.id);
-      notes.push({ ...article, date: article.date || filenameDate, searchText });
+      notes.push({ ...article, category: currentCategory(article.category), sourceCategory: article.category,
+        date: article.date || filenameDate, searchText });
     }
     notes.sort(newestFirst);
     siteArticles = [...notes, ...articles];

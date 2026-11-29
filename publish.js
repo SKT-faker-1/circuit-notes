@@ -7,6 +7,7 @@ const categoryGrid = document.querySelector("#publish-categories");
 for (const category of categories) {
   const card = document.createElement("article");
   card.className = "publish-category";
+  card.dataset.category = category.id;
   const heading = document.createElement("h3");
   heading.textContent = category.title;
   const actions = document.createElement("div");

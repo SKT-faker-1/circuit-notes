@@ -74,7 +74,7 @@ function renderMarkdown(article) {
   const template = document.createElement("template");
   template.innerHTML = article.html;
   const fragment = document.createDocumentFragment();
-  const base = new URL("articles/" + article.category + "/", document.baseURI);
+  const base = new URL("articles/" + (article.sourceCategory ?? article.category) + "/", document.baseURI);
   appendMarkdownChildren(fragment, template.content, base);
   return fragment;
 }

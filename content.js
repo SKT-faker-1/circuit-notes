@@ -1,10 +1,9 @@
 // 新文章加到下方列表顶部。id 用短英文串，category 对应栏目 id。
 const categories = [
   { id: "news", title: "每日新闻", icon: "≡", description: "电子行业和设计工具动态，附原始来源。" },
-  { id: "hardware", title: "硬件学习", icon: "⌁", description: "从认识元器件，到读懂原理图和调试电路。" },
-  { id: "pcb", title: "PCB 学习", icon: "⊞", description: "按原理图、布局布线、打板检查的顺序入门。" },
-  { id: "weekly", title: "每周学习", icon: "✓", description: "一周一个练习，记录做了什么、哪里卡住、怎么验证。" },
-  { id: "courses", title: "专业课", icon: "∿", description: "电路、模拟电子、数字电子和单片机笔记。" },
+  { id: "hardware", title: "硬件知识", icon: "∿", description: "认识元器件、读原理图、学电路调试。" },
+  { id: "pcb", title: "PCB知识", icon: "⊞", description: "原理图、布局布线与打板检查。" },
+  { id: "weekly", title: "每周总结", icon: "✓", description: "回顾本周练习、遇到的问题和验证结果。" },
   { id: "english", title: "英语学习", icon: "Aa", description: "用数据手册和硬件文档里的用法学技术英语。" }
 ];
 
@@ -64,7 +63,7 @@ const articles = [
   },
   {
     id: "op-amp",
-    category: "courses",
+    category: "hardware",
     title: "模电笔记 · 运放的虚短什么时候成立？",
     summary: "从电压差、负反馈和输出范围理解常见近似。",
     duration: "约 3 分钟",
