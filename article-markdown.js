@@ -70,11 +70,13 @@ function appendMarkdownChildren(target, source, base) {
   }
 }
 
-function renderMarkdown(article) {
+function renderMarkdown(article, html) {
   const template = document.createElement("template");
-  template.innerHTML = article.html;
+  template.innerHTML = html;
   const fragment = document.createDocumentFragment();
   const base = new URL("articles/" + (article.sourceCategory ?? article.category) + "/", document.baseURI);
-  appendMarkdownChildren(fragment, template.content, base);
+  const source = template.content.querySelector("[data-article-body]") ??
+    template.content.querySelector("main, .markdown-body") ?? template.content;
+  appendMarkdownChildren(fragment, source, base);
   return fragment;
 }

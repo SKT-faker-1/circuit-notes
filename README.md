@@ -2,7 +2,7 @@
 
 ## 网站构建
 
-Jekyll 将 Markdown 转成网站使用的 `articles-index.json`。已有的入门笔记保存在 `content.js`，首页学习路线在 `index.html`，样式在 `styles.css`。
+Jekyll 为 Markdown 生成单篇 HTML，`articles-index.json` 只存文章目录。打开文章时加载对应正文，输入搜索词时加载 `articles-search.json`。已有的入门笔记保存在 `content.js`，首页学习路线在 `index.html`，样式在 `styles.css`。
 
 首页主图 `pcb-industrial.jpg` 为生成的石墨色 PCB 工业微距图，采用红色侧光。实战图 `pcb-hero.jpg` 为生成的深绿色 PCB 图。
 
