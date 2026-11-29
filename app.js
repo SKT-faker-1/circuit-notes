@@ -207,7 +207,7 @@ window.addEventListener("hashchange", () => route(true));
 
 async function loadArticles() {
   try {
-    const response = await fetch("articles-index.json");
+    const response = await fetch("articles-index.json", { cache: "no-cache" });
     if (!response.ok) return;
     const published = await response.json();
     if (!Array.isArray(published)) return;
