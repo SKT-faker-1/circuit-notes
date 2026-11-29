@@ -3,6 +3,8 @@
 const siteName = "电路笔记";
 const categoryNames = new Map(categories.map(category => [category.id, category.title]));
 const hero = document.querySelector(".hero");
+const topics = document.querySelector("#topics");
+const topicsTitle = document.querySelector("#topics-title");
 const categoryNav = document.querySelector("#categories");
 const learningPath = document.querySelector("#learning-path");
 const notebook = document.querySelector("#notebook");
@@ -36,7 +38,10 @@ for (const category of categories) {
   const categoryLink = link("category-link", "#category/" + category.id);
   const icon = element("span", "category-icon", category.icon);
   icon.setAttribute("aria-hidden", "true");
-  categoryLink.append(icon, element("span", "", category.title));
+  const detail = element("span", "category-detail");
+  detail.append(element("span", "category-title", category.title),
+    element("span", "category-description", category.description));
+  categoryLink.append(icon, detail);
   categoryNav.append(categoryLink);
 }
 
@@ -58,7 +63,7 @@ function makeList(items) {
 }
 
 function showReadingPage(article, navigate) {
-  hero.hidden = categoryNav.hidden = notebook.hidden = learningPath.hidden = true;
+  hero.hidden = topics.hidden = notebook.hidden = learningPath.hidden = true;
   reader.hidden = false;
   const back = link("reader-back", "#category/" + article.category, "返回" + categoryNames.get(article.category));
   const label = element("span", "article-label", categoryNames.get(article.category));
@@ -90,9 +95,11 @@ function showReadingPage(article, navigate) {
   }
 }
 
-function showNotebook(category, showAll, navigate, goToList) {
+function showNotebook(category, showAll, navigate, scrollTarget) {
   reader.hidden = true;
-  hero.hidden = categoryNav.hidden = notebook.hidden = false;
+  hero.hidden = Boolean(category || showAll);
+  topics.hidden = showAll;
+  notebook.hidden = false;
   learningPath.hidden = Boolean(category || showAll);
   for (const entry of categoryNav.querySelectorAll("a")) {
     const selected = category && entry.hash === "#category/" + category.id;
@@ -117,9 +124,10 @@ function showNotebook(category, showAll, navigate, goToList) {
     articleList.replaceChildren(grid, link("list-more", "#notebook", "浏览全部文章"));
   }
 
-  if (goToList) {
-    if (navigate) heading.focus({ preventScroll: true });
-    (category ? categoryNav : notebook).scrollIntoView({ block: "start" });
+  if (scrollTarget) {
+    const targetHeading = scrollTarget === topics ? topicsTitle : heading;
+    if (navigate) targetHeading.focus({ preventScroll: true });
+    scrollTarget.scrollIntoView({ block: "start" });
   } else if (navigate) {
     window.scrollTo(0, 0);
   }
@@ -134,7 +142,8 @@ function route(navigate) {
   }
   const category = page === "category" && categories.find(item => item.id === id);
   const showAll = page === "notebook";
-  showNotebook(category, showAll, navigate, category || showAll);
+  const scrollTarget = page === "topics" ? topics : category || showAll ? notebook : null;
+  showNotebook(category, showAll, navigate, scrollTarget);
 }
 
 function renderSearch() {
@@ -163,4 +172,3 @@ searchResults.addEventListener("click", event => {
 });
 window.addEventListener("hashchange", () => route(true));
 route(false);
-

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f1e7">
+  <meta name="theme-color" content="#f3f5f7">
   <meta name="description" content="电路笔记，汇集行业新闻、硬件入门、PCB 实践、专业课、每周复盘和技术英语。">
   <title>电路笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=industrial-1">
   <script src="content.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=industrial-1" defer></script>
 </head>
-<body>
+<body id="home">
   <a class="skip" href="#notebook">跳到内容</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -21,43 +21,56 @@
       </a>
       <nav class="header-nav" aria-label="站点导航">
         <a href="#home">首页</a>
+        <a href="#topics">学习栏目</a>
         <a href="#notebook">全部文章</a>
       </nav>
       <button class="search-button" type="button" id="open-search" aria-label="搜索文章">
-        <span class="magnifier" aria-hidden="true"></span><span class="search-label">搜索</span>
+        <span class="magnifier" aria-hidden="true"></span><span class="search-label">搜索文章</span>
       </button>
     </div>
   </header>
 
-  <main class="wrap" id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="hero-kicker"><span></span>电子硬件学习笔记</p>
-        <h1 id="hero-title">把硬件<span>学明白。</span></h1>
-        <p class="hero-description">从读懂一张原理图，到做出第一块板。<br class="desktop-break">在这里看行业新闻、学电路、做练习。</p>
-        <a class="primary-button" href="#article/first-board">开始 PCB 入门</a>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-content">
+        <div class="hero-copy">
+          <p class="hero-kicker">电子硬件学习</p>
+          <h1 id="hero-title">读懂电路，<span>做出第一块板</span></h1>
+          <p class="hero-description">从元器件、原理图到 PCB 实战。</p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#article/first-board">开始 PCB 入门</a>
+            <a class="secondary-button" href="#topics">浏览学习栏目</a>
+          </div>
+        </div>
       </div>
-      <figure class="hero-figure">
-        <img src="pcb-hero.jpg" alt="微控制器和金色走线的深绿色电路板特写" width="1320" height="880" fetchpriority="high">
-        <figcaption>印制电路板 · PCB</figcaption>
+      <figure class="wrap hero-figure">
+        <img src="pcb-industrial.jpg" alt="石墨色电路板上的微控制器、金属引脚和焊点" width="1320" height="880" fetchpriority="high">
       </figure>
     </section>
 
-    <nav class="categories" aria-label="文章栏目" id="categories"></nav>
-
-    <section class="learning-path" id="learning-path" aria-labelledby="path-title">
-      <div>
-        <h2 id="path-title">跟着做一块小板</h2>
-        <p>从画图到上电，把第一次练习做完。</p>
+    <section class="wrap topics" id="topics" aria-labelledby="topics-title">
+      <div class="section-head">
+        <h2 id="topics-title" tabindex="-1">学习栏目</h2>
       </div>
-      <ol>
-        <li><a href="#article/first-board">画 LED 小板</a></li>
-        <li><a href="#article/before-fabrication">打板前检查</a></li>
-        <li><a href="#article/multimeter-basics">用万用表测量</a></li>
-      </ol>
+      <nav class="categories" aria-label="文章栏目" id="categories"></nav>
     </section>
 
-    <section class="notebook" id="notebook" aria-labelledby="section-title">
+    <section class="wrap learning-path" id="learning-path" aria-labelledby="path-title">
+      <div class="path-copy">
+        <p class="path-label">PCB 实战</p>
+        <h2 id="path-title">从一块 LED 小板开始</h2>
+        <ol>
+          <li><a href="#article/first-board">画 LED 小板</a></li>
+          <li><a href="#article/before-fabrication">打板前检查</a></li>
+          <li><a href="#article/multimeter-basics">用万用表测量</a></li>
+        </ol>
+      </div>
+      <div class="path-image" aria-hidden="true">
+        <img src="pcb-hero.jpg" alt="" width="1320" height="880" loading="lazy">
+      </div>
+    </section>
+
+    <section class="wrap notebook" id="notebook" aria-labelledby="section-title">
       <div class="section-head">
         <h2 id="section-title" tabindex="-1">最近更新</h2>
         <p id="section-meta"></p>
@@ -65,13 +78,15 @@
       <div id="articles"></div>
     </section>
 
-    <section class="reader" id="reader" hidden aria-labelledby="article-title"></section>
-    <noscript><p>请启用 JavaScript，查看站内文章和栏目。</p></noscript>
+    <section class="wrap reader" id="reader" hidden aria-labelledby="article-title"></section>
+    <noscript><p class="wrap">请启用 JavaScript，查看站内文章和栏目。</p></noscript>
   </main>
 
-  <footer class="wrap site-footer">
-    <a class="brand footer-brand" href="#home"><span class="brand-icon" aria-hidden="true"><i></i></span><span>电路笔记</span></a>
-    <a href="#home">回到首页</a>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand footer-brand" href="#home"><span class="brand-icon" aria-hidden="true"><i></i></span><span>电路笔记</span></a>
+      <a href="#home">回到首页</a>
+    </div>
   </footer>
 
   <dialog id="search-dialog" aria-labelledby="search-title">
@@ -85,4 +100,3 @@
   </dialog>
 </body>
 </html>
-
