@@ -1,0 +1,23 @@
+---
+layout: null
+---
+[
+{%- assign first_note = true -%}
+{%- for entry in site.pages -%}
+  {%- assign path_parts = entry.path | split: "/" -%}
+  {%- assign extension = entry.path | split: "." | last -%}
+  {%- if path_parts.size == 3 and path_parts.first == "articles" and extension == "md" and entry.title -%}
+    {%- unless first_note -%},{%- endunless -%}
+    {%- assign first_note = false -%}
+    {%- assign slug = path_parts.last | remove: ".md" -%}
+    {
+      "id": {{ slug | prepend: "-" | prepend: path_parts[1] | prepend: "note-" | jsonify }},
+      "category": {{ path_parts[1] | jsonify }},
+      "title": {{ entry.title | jsonify }},
+      "summary": {{ entry.summary | default: "" | jsonify }},
+      "date": {{ entry.date | date: "%Y-%m-%d" | default: "" | jsonify }},
+      "html": {{ entry.content | markdownify | jsonify }}
+    }
+  {%- endif -%}
+{%- endfor -%}
+]

@@ -7,9 +7,10 @@
   <meta name="description" content="硬件杂谈笔记，汇集行业新闻、硬件入门、PCB 实践、专业课、每周复盘和技术英语。">
   <title>硬件杂谈笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=industrial-1">
+  <link rel="stylesheet" href="styles.css?v=publishing-1">
   <script src="content.js" defer></script>
-  <script src="app.js?v=brand-1" defer></script>
+  <script src="article-markdown.js" defer></script>
+  <script src="app.js?v=publishing-1" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#notebook">跳到内容</a>
@@ -38,7 +39,7 @@
           <h1 id="hero-title">读懂电路，<span>做出第一块板</span></h1>
           <p class="hero-description">从元器件、原理图到 PCB 实战。</p>
           <div class="hero-actions">
-            <a class="primary-button" href="#article/first-board">开始硬件学习之路</a>
+            <a class="primary-button" href="#roadmap">开始硬件学习之路</a>
             <a class="secondary-button" href="#topics">浏览学习栏目</a>
           </div>
         </div>
@@ -79,13 +80,50 @@
     </section>
 
     <section class="wrap reader" id="reader" hidden aria-labelledby="article-title"></section>
+
+    <section class="wrap guide" id="roadmap" hidden aria-labelledby="roadmap-title">
+      <header class="guide-header">
+        <h1 id="roadmap-title" tabindex="-1">硬件学习之路</h1>
+        <p>先读懂电路，再做测量和设计。每个阶段都可以打开一篇笔记动手练习。</p>
+      </header>
+      <ol class="roadmap-list">
+        <li>
+          <h2>先看懂电源、负载和地</h2>
+          <p>沿着电流路径读原理图，再认识板上的测试点。</p>
+          <a href="#article/note-hardware-circuit-basics">认识电源、负载和地</a>
+          <a href="#article/multimeter-basics">用万用表测电压和通断</a>
+        </li>
+        <li>
+          <h2>理解器件怎样配合</h2>
+          <p>用去耦电容和运放两个例子，把器件接法和课本知识对应起来。</p>
+          <a href="#article/decoupling">去耦电容怎么放</a>
+          <a href="#article/op-amp">理解运放的虚短</a>
+        </li>
+        <li>
+          <h2>做出第一块 PCB</h2>
+          <p>从 LED 小板的原理图出发，完成布局、布线和打板检查。</p>
+          <a href="#article/first-board">画一块 LED 小板</a>
+          <a href="#article/before-fabrication">按清单检查生产文件</a>
+        </li>
+        <li>
+          <h2>读手册，做复盘</h2>
+          <p>用数据手册核对设计条件，再把练习过程记录下来。</p>
+          <a href="#article/datasheet-terms">读懂数据手册的常用术语</a>
+          <a href="#article/week-one">开始第 1 周学习计划</a>
+        </li>
+      </ol>
+      <a class="secondary-button" href="#category/hardware">浏览全部硬件学习文章</a>
+    </section>
     <noscript><p class="wrap">请启用 JavaScript，查看站内文章和栏目。</p></noscript>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand footer-brand" href="#home"><span class="brand-icon" aria-hidden="true"><i></i></span><span>硬件杂谈笔记</span></a>
-      <a href="#home">回到首页</a>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="#home">回到首页</a>
+        <a href="publish.html">发文入口</a>
+      </nav>
     </div>
   </footer>
 

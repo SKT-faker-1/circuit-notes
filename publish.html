@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>发文入口 | 硬件杂谈笔记</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css?v=publishing-1">
+  <script src="content.js" defer></script>
+  <script src="publish.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="硬件杂谈笔记首页">
+        <span class="brand-icon" aria-hidden="true"><i></i></span><span>硬件杂谈笔记</span>
+      </a>
+    </div>
+  </header>
+  <main class="wrap guide">
+    <header class="guide-header">
+      <h1>发文入口</h1>
+      <p>选择专栏，写一篇 Markdown 或上传已有的 Markdown 文件。在 GitHub 提交到 main 分支后，文章会随网站自动发布。</p>
+    </header>
+
+    <section class="guide-section" aria-labelledby="choose-category">
+      <h2 id="choose-category">选择专栏</h2>
+      <div class="publish-grid" id="publish-categories"></div>
+    </section>
+
+    <section class="guide-section guide-panel" aria-labelledby="write-article">
+      <div class="guide-panel-head">
+        <h2 id="write-article">文章模板</h2>
+        <button class="secondary-button" id="copy-template" type="button">复制模板</button>
+      </div>
+      <p>文件名可用 <code>my-first-note.md</code>。站点按文件所在目录归类。标题、简介和日期写在顶部两行分隔线之间。</p>
+      <pre id="article-template">---
+title: "在这里写标题"
+summary: "用一句话介绍这篇文章"
+date: 2026-11-29
+---
+
+## 正文小标题
+
+在这里写正文。</pre>
+      <p id="copy-status" aria-live="polite"></p>
+    </section>
+
+    <section class="guide-section guide-panel" aria-labelledby="guide-media">
+      <h2 id="guide-media">配图和视频</h2>
+      <p>发文前先用同一专栏里的「上传图片或视频」，把文件放进 <code>media</code> 目录。文件名尽量用英文或数字，例如 <code>led-board.jpg</code>。</p>
+      <ul class="media-guide">
+        <li><strong>图片</strong>　正文另起一行写 <code>![图的说明](media/led-board.jpg)</code>。</li>
+        <li><strong>短视频</strong>　把 <code>[实验演示](media/led-demo.mp4)</code> 单独放一段，文章里会出现播放器。也可以上传 WebM。</li>
+        <li><strong>长视频</strong>　上传到 B 站等视频平台，再在正文添加视频页链接。</li>
+      </ul>
+      <p>从 GitHub 网页上传的单个文件上限是 25 MiB。 <a href="https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository">查看 GitHub 上传说明</a></p>
+    </section>
+  </main>
+</body>
+</html>

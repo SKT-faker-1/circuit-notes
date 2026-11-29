@@ -1,21 +1,14 @@
 # 硬件杂谈笔记
 
-## 预览
+## 在 GitHub 发文
 
-解压压缩包，双击 index.html。站点只需要浏览器，不需要安装依赖。
+- 打开[发文入口](https://skt-faker-1.github.io/circuit-notes/publish.html)，找到对应专栏，选择写新文章或上传 Markdown。
+- 文件放在 `articles/<专栏>/<英文文件名>.md`，写上标题、简介和日期。内容模板可以在发文入口复制。提交到 `main` 后，GitHub Pages 会构建文章索引。
+- 图片或短视频上传到同一专栏的 `media`。图片用 `![图片说明](media/photo.jpg)`，视频用单独一段的 `[实验演示](media/demo.mp4)`。WebM 也可在文章内播放。长视频可以添加视频平台链接。
+- 已有的入门笔记保存在 `content.js`。首页学习路线在 `index.html`，样式在 `styles.css`。
 
-## 更新内容
+## 网站构建
 
-文章和栏目都在 content.js。新增文章时，在 articles 列表顶部插入一条记录。
-- id 用新的简短英文标识，使用小写字母、数字或连字符。
-- category 对应 categories 中的栏目 id。
-- sections 中，每项是一个小标题和一段正文。
-- 新闻可填写 date 和 source，记录消息日期与原始来源。
-- practice 是可选的练习内容。
-- 首页的站名和入门路线在 index.html，样式在 styles.css。
+GitHub Pages 从 `main` 的根目录发布。Jekyll 将带文章信息的 Markdown 转成网站使用的 `articles-index.json`。可在线确认首页、专栏和文章页。保留 Markdown 的文件名可维持已有文章链接。
 
-## 放到 GitHub Pages
-
-把解压后的网页文件放在你自己的 GitHub 仓库根目录。将该仓库 Pages 的发布来源设为相应分支的根目录。发布地址生成后可用来分享网站。
-
-首页主图 pcb-industrial.jpg 通过内置图像生成工具制作。画面为石墨色印制电路板的工业微距摄影，强调芯片金属引脚、焊点、走线和克制的红色侧光。实战区使用 pcb-hero.jpg，其主题为深绿色印制电路板、黑色微控制器与金色走线。
+首页主图 `pcb-industrial.jpg` 为生成的石墨色 PCB 工业微距图，采用红色侧光。实战图 `pcb-hero.jpg` 为生成的深绿色 PCB 图。
