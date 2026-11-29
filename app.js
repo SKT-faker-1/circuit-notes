@@ -43,6 +43,14 @@ function articleMeta(article) {
   return [article.date, article.duration].filter(Boolean).join(" · ");
 }
 
+function articleHref(id) {
+  return "#article/" + encodeURIComponent(id);
+}
+
+function newestFirst(first, second) {
+  return String(second.date ?? "").localeCompare(String(first.date ?? ""));
+}
+
 for (const category of categories) {
   const categoryLink = link("category-link", "#category/" + category.id);
   const icon = element("span", "category-icon", category.icon);
@@ -55,7 +63,7 @@ for (const category of categories) {
 }
 
 function makeRow(article) {
-  const row = link("article-row", "#article/" + article.id);
+  const row = link("article-row", articleHref(article.id));
   const titleGroup = element("div");
   titleGroup.append(
     element("span", "article-label", categoryNames.get(article.category)),
@@ -119,6 +127,7 @@ function showNotebook(category, showAll, navigate, scrollTarget) {
   }
 
   const items = category ? siteArticles.filter(article => article.category === category.id) : siteArticles;
+  if (category?.id === "news") items.sort(newestFirst);
   heading.textContent = category ? category.title : showAll ? "全部文章" : "最近更新";
   sectionMeta.textContent = category ? category.description : "共 " + siteArticles.length + " 篇";
   document.title = category ? category.title + " | " + siteName : siteName;
@@ -127,7 +136,7 @@ function showNotebook(category, showAll, navigate, scrollTarget) {
   } else {
     const [feature, ...others] = items;
     const grid = element("div", "home-grid");
-    const card = link("feature-card", "#article/" + feature.id);
+    const card = link("feature-card", articleHref(feature.id));
     card.append(element("span", "article-label", categoryNames.get(feature.category)),
       element("h3", "", feature.title), element("p", "", feature.summary),
       element("span", "article-meta", articleMeta(feature)));
@@ -145,7 +154,13 @@ function showNotebook(category, showAll, navigate, scrollTarget) {
 }
 
 function route(navigate) {
-  const [page, id] = window.location.hash.slice(1).split("/");
+  const [page, encodedId] = window.location.hash.slice(1).split("/");
+  let id;
+  try {
+    id = decodeURIComponent(encodedId ?? "");
+  } catch {
+    id = "";
+  }
   if (page === "roadmap") {
     showSections(roadmap);
     document.title = "硬件学习之路 | " + siteName;
@@ -200,14 +215,18 @@ async function loadArticles() {
     const notes = [];
     for (const article of published) {
       if (!article || !categoryNames.has(article.category) || typeof article.title !== "string" ||
-          typeof article.html !== "string" || !/^note-[a-z0-9]+-[a-z0-9-]+$/.test(article.id) || ids.has(article.id)) continue;
+          typeof article.html !== "string" || typeof article.id !== "string" || ids.has(article.id)) continue;
+      const idPrefix = "note-" + article.category + "-";
+      if (!article.id.startsWith(idPrefix) || article.id.length === idPrefix.length) continue;
+      const filename = article.id.slice(idPrefix.length);
+      const filenameDate = filename.match(/(?:^|\D)(\d{4}-\d{2}-\d{2})(?=\D|$)/)?.[1] ?? "";
       const template = document.createElement("template");
       template.innerHTML = article.html;
       const { textContent: searchText } = template.content;
       ids.add(article.id);
-      notes.push({ ...article, searchText });
+      notes.push({ ...article, date: article.date || filenameDate, searchText });
     }
-    notes.sort((first, second) => String(second.date ?? "").localeCompare(String(first.date ?? "")));
+    notes.sort(newestFirst);
     siteArticles = [...notes, ...articles];
   } catch {
     // Keep the original notes readable when the generated index is unavailable.
