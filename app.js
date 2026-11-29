@@ -1,6 +1,6 @@
 "use strict";
 
-const siteName = "电路笔记";
+const siteName = "硬件杂谈笔记";
 const categoryNames = new Map(categories.map(category => [category.id, category.title]));
 const hero = document.querySelector(".hero");
 const topics = document.querySelector("#topics");
