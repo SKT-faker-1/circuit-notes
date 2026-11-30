@@ -1,0 +1,22 @@
+# 在栏目下增删条目或调整顺序。key 是文章填写的 subcategory，值是按钮上的名称。
+hardware:
+  basics: 电路基础
+  analog: 模拟电路
+  digital: 数字电路
+  power: 电源与供电
+  components: 元器件与数据手册
+  debugging: 测量与调试
+pcb:
+  schematic: 原理图与封装
+  layout: 布局与布线
+  fabrication: 打板与验板
+english:
+  datasheets: 数据手册阅读
+  vocabulary: 硬件英语术语
+  writing: 技术文档与写作
+books:
+  analog: 模拟电子技术（模电）
+  digital: 数字电子技术（数电）
+  circuits: 电路原理
+  power: 电力电子
+  signals: 信号与系统

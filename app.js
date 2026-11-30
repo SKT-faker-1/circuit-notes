@@ -10,6 +10,7 @@ const topicsTitle = document.querySelector("#topics-title");
 const categoryNav = document.querySelector("#categories");
 const learningPath = document.querySelector("#learning-path");
 const notebook = document.querySelector("#notebook");
+const subcategoryNav = document.querySelector("#subcategory-nav");
 const heading = document.querySelector("#section-title");
 const sectionMeta = document.querySelector("#section-meta");
 const articleList = document.querySelector("#articles");
@@ -26,6 +27,8 @@ const siteRoot = new URL("./", document.baseURI);
 const articleBodies = new Map();
 const searchTexts = new Map();
 const wideReader = window.matchMedia("(min-width: 960px)");
+const uncategorized = "uncategorized";
+const subcategories = readSubcategories();
 let siteArticles = articles;
 let catalogState = "idle";
 let searchState = "idle";
@@ -233,7 +236,37 @@ function newestFirst(first, second) {
 }
 
 function currentCategory(id) {
-  return id === "courses" ? "hardware" : id;
+  if (id === "courses") return "hardware";
+  return id === "weekly" ? "books" : id;
+}
+
+function readSubcategories() {
+  const result = new Map();
+  if (!notebook.dataset.subcategories) return result;
+  let config;
+  try {
+    config = JSON.parse(notebook.dataset.subcategories);
+  } catch {
+    return result;
+  }
+  for (const { id } of categories) {
+    if (id === "news") continue;
+    const entries = config?.[id];
+    const groups = Object.entries(entries && typeof entries === "object" ? entries : {}).filter(([key, title]) =>
+      key !== uncategorized && /^[a-z][a-z0-9-]*$/.test(key) && typeof title === "string" && title.trim());
+    result.set(id, new Map(groups));
+  }
+  return result;
+}
+
+function articleSubcategory(article) {
+  const groups = subcategories.get(article.category);
+  if (!groups) return "";
+  return groups.has(article.subcategory) ? article.subcategory : uncategorized;
+}
+
+function categoryHref(id, subcategory = "") {
+  return "#category/" + id + (subcategory ? "/" + subcategory : "");
 }
 
 function categoryLabel(id) {
@@ -243,7 +276,7 @@ function categoryLabel(id) {
 }
 
 for (const category of categories) {
-  const categoryLink = link("category-link", "#category/" + category.id);
+  const categoryLink = link("category-link", categoryHref(category.id));
   categoryLink.dataset.category = category.id;
   const icon = element("span", "category-icon", category.icon);
   icon.setAttribute("aria-hidden", "true");
@@ -254,30 +287,61 @@ for (const category of categories) {
   categoryNav.append(categoryLink);
 }
 
-function makeRow(article) {
+function makeRow(article, titleTag) {
   const row = link("article-row", articleHref(article.id));
   row.dataset.category = article.category;
   const titleGroup = element("div");
   titleGroup.append(
     categoryLabel(article.category),
-    element("h3", "", article.title)
+    element(titleTag, "", article.title)
   );
   row.append(titleGroup, element("span", "article-meta", article.date || article.duration));
   return row;
 }
 
-function makeList(items) {
-  if (!items.length) return element("p", "article-list-empty", "这个专栏还没有文章。");
+function makeList(items, titleTag = "h3", emptyMessage = "这个专栏还没有文章。") {
+  if (!items.length) return element("p", "article-list-empty", emptyMessage);
   const list = element("div", "article-list");
-  list.append(...items.map(makeRow));
+  list.append(...items.map(article => makeRow(article, titleTag)));
   return list;
+}
+
+function renderSubcategoryNav(category, groups, selected) {
+  if (!subcategoryNav) return;
+  subcategoryNav.hidden = !groups;
+  if (!groups) return;
+  const active = categoryHref(category.id, selected);
+  if (subcategoryNav.dataset.active === active) return;
+  subcategoryNav.dataset.active = active;
+  const options = [["", "全部"], ...groups, [uncategorized, "未分类"]];
+  subcategoryNav.replaceChildren(...options.map(([id, title]) => {
+    const item = link("subcategory-link", categoryHref(category.id, id), title);
+    if (id === selected) item.setAttribute("aria-current", "page");
+    return item;
+  }));
+}
+
+function makeSubcategoryGroups(items, groups, selected) {
+  const byGroup = new Map();
+  for (const article of items) {
+    const id = articleSubcategory(article);
+    if (!byGroup.has(id)) byGroup.set(id, []);
+    byGroup.get(id).push(article);
+  }
+  const ordered = [...groups, [uncategorized, "未分类"]];
+  return ordered.filter(([id]) => (!selected || id === selected) && (byGroup.has(id) || (selected && catalogState === "ready"))).map(([id, title]) => {
+    const group = element("section", "subcategory-group");
+    group.dataset.subcategory = id;
+    group.append(element("h3", "", title), makeList(byGroup.get(id) ?? [], "h4", "这个分类还没有文章。"));
+    return group;
+  });
 }
 
 function showReadingPage(article, navigate) {
   showSections(reader);
   reader.dataset.category = article.category;
   reader.dataset.article = article.id;
-  const back = link("reader-back", "#category/" + article.category, "返回" + categoryNames.get(article.category));
+  const back = link("reader-back", categoryHref(article.category, articleSubcategory(article)), "返回" + categoryNames.get(article.category));
   const label = categoryLabel(article.category);
   const title = element("h1", "", article.title);
   title.id = "article-title";
@@ -372,25 +436,35 @@ function showArticleNotice(navigate) {
   }
 }
 
-function showNotebook(category, showAll, navigate, scrollTarget) {
+function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
   if (showAll) showSections(notebook);
   else if (category) showSections(topics, notebook);
   else showSections(hero, topics, learningPath, notebook);
   for (const entry of categoryNav.querySelectorAll("a")) {
-    const selected = category && entry.hash === "#category/" + category.id;
+    const selected = category && entry.hash === categoryHref(category.id);
     if (selected) entry.setAttribute("aria-current", "page");
     else entry.removeAttribute("aria-current");
   }
 
   const items = category ? siteArticles.filter(article => article.category === category.id) : siteArticles;
   if (category?.id === "news") items.sort(newestFirst);
+  if (category) notebook.dataset.category = category.id;
+  else delete notebook.dataset.category;
+  const groups = subcategories.get(category?.id);
+  const selected = groups && (subcategory === uncategorized || groups.has(subcategory)) ? subcategory : "";
+  const selectedTitle = selected === uncategorized ? "未分类" : groups?.get(selected);
+  renderSubcategoryNav(category, groups, selected);
   heading.textContent = category ? category.title : showAll ? "全部文章" : "最近更新";
   sectionMeta.textContent = category ? category.description : catalogState === "ready" ? "共 " + siteArticles.length + " 篇" : "";
-  document.title = category ? category.title + " | " + siteName : siteName;
+  document.title = [selectedTitle, category?.title, siteName].filter(Boolean).join(" | ");
   const content = [];
   if (catalogState === "loading") content.push(loadingNote("正在更新文章列表…"));
   if (catalogState === "error") content.push(loadingNote("新文章列表暂时加载失败。", loadArticles));
-  if (category || showAll) {
+  if (groups) {
+    const sections = makeSubcategoryGroups(items, groups, selected);
+    if (sections.length) content.push(...sections);
+    else if (catalogState === "ready") content.push(makeList([]));
+  } else if (category || showAll) {
     if (items.length || catalogState === "ready") content.push(makeList(items));
   } else {
     const [feature, ...others] = items;
@@ -439,19 +513,20 @@ function route(navigate, preservePosition = false) {
   const category = page === "category" && categories.find(item => item.id === currentCategory(id));
   const showAll = page === "notebook";
   const scrollTarget = preservePosition ? null : page === "topics" ? topics : category || showAll ? notebook : null;
-  showNotebook(category, showAll, navigate, scrollTarget);
+  showNotebook(category, decodeHashPart(encodedSection), showAll, navigate, scrollTarget);
 }
 
 function renderSearch() {
   const query = searchInput.value.trim().toLocaleLowerCase();
   if (!query) {
-    searchResults.replaceChildren(element("p", "", "可以搜索标题、栏目或正文。"));
+    searchResults.replaceChildren(element("p", "", "可以搜索标题、栏目、子分类或正文。"));
     return;
   }
   const terms = query.split(/\s+/);
   if (searchState === "idle") loadSearch();
   const matches = siteArticles.filter(article => {
     const index = [article.title, article.summary, categoryNames.get(article.category),
+      subcategories.get(article.category)?.get(article.subcategory),
       ...articleKeywords(article),
       searchTexts.get(article.id) ?? article.searchText, ...(article.sections ?? []).flat(), article.practice].join(" ").toLocaleLowerCase();
     return terms.every(term => index.includes(term));
@@ -505,7 +580,7 @@ async function loadArticles(firstVisit = false) {
   route(false, !firstVisit);
   if (searchDialog.open) renderSearch();
   try {
-    const readCatalog = () => fetchResource("articles-index.json?v=reader-1", "json");
+    const readCatalog = () => fetchResource("articles-index.json?v=subcategories-1", "json");
     const published = await readCatalog().catch(readCatalog);
     if (!Array.isArray(published)) throw new Error("Invalid article index");
     const ids = new Set(articles.map(article => article.id));

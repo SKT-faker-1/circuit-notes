@@ -1,16 +1,18 @@
+---
+---
 <!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eef2f6">
-  <meta name="description" content="硬件杂谈笔记，汇集每日新闻、硬件知识、PCB知识、每周总结和英语学习。">
+  <meta name="description" content="硬件杂谈笔记，汇集每日新闻、硬件知识、PCB知识、专业书学习和英语学习。">
   <title>硬件杂谈笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=reader-1">
-  <script src="content.js?v=reader-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=subcategories-1">
+  <script src="content.js?v=subcategories-1" defer></script>
   <script src="article-markdown.js?v=compact-1" defer></script>
-  <script src="app.js?v=reader-1" defer></script>
+  <script src="app.js?v=subcategories-1" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#notebook">跳到内容</a>
@@ -70,11 +72,12 @@
       </div>
     </section>
 
-    <section class="wrap notebook" id="notebook" aria-labelledby="section-title">
+    <section class="wrap notebook" id="notebook" aria-labelledby="section-title" data-subcategories="{{ site.data.subcategories | jsonify | escape }}">
       <div class="section-head">
         <h2 id="section-title" tabindex="-1">最近更新</h2>
         <p id="section-meta"></p>
       </div>
+      <nav class="subcategory-nav" id="subcategory-nav" aria-label="子分类" hidden></nav>
       <div id="articles"></div>
     </section>
 
@@ -104,7 +107,7 @@
           <a href="#article/first-board">画一块 LED 小板</a>
           <a href="#article/before-fabrication">按清单检查生产文件</a>
         </li>
-        <li data-category="weekly">
+        <li data-category="english">
           <h2>读手册，做复盘</h2>
           <p>用数据手册核对设计条件，再把练习过程记录下来。</p>
           <a href="#article/datasheet-terms">读懂数据手册的常用术语</a>

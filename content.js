@@ -3,7 +3,7 @@ const categories = [
   { id: "news", title: "每日新闻", icon: "≡", description: "电子行业和设计工具动态，附原始来源。" },
   { id: "hardware", title: "硬件知识", icon: "∿", description: "认识元器件、读原理图、学电路调试。" },
   { id: "pcb", title: "PCB知识", icon: "⊞", description: "原理图、布局布线与打板检查。" },
-  { id: "weekly", title: "每周总结", icon: "✓", description: "回顾本周练习、遇到的问题和验证结果。" },
+  { id: "books", title: "专业书学习", icon: "▤", description: "按学科阅读教材，记录概念、例题与实验。" },
   { id: "english", title: "英语学习", icon: "Aa", description: "用数据手册和硬件文档里的用法学技术英语。" }
 ];
 
@@ -11,6 +11,7 @@ const articles = [
   {
     id: "first-board",
     category: "pcb",
+    subcategory: "schematic",
     title: "第一块 PCB，从一张 LED 小板开始",
     keywords: ["PCB", "LED", "限流电阻", "原理图", "Gerber"],
     summary: "用一个电源接口、一颗 LED 和一个电阻，走完从画原理图到检查生产文件的流程。",
@@ -26,6 +27,7 @@ const articles = [
   {
     id: "decoupling",
     category: "hardware",
+    subcategory: "power",
     title: "去耦电容为什么要靠近芯片电源脚？",
     keywords: ["去耦电容", "芯片供电", "瞬态电流", "回路面积"],
     summary: "沿着电流回路看懂去耦电容的位置和走线。",
@@ -39,7 +41,7 @@ const articles = [
   },
   {
     id: "week-one",
-    category: "weekly",
+    category: "books",
     title: "第 1 周学习计划 · 画一张能解释的原理图",
     keywords: ["电路识图", "LED", "限流电阻", "器件封装"],
     summary: "本周用 LED 电路练习识图、算电阻和核对封装。",
@@ -68,6 +70,7 @@ const articles = [
   {
     id: "op-amp",
     category: "hardware",
+    subcategory: "analog",
     title: "模电笔记 · 运放的虚短什么时候成立？",
     keywords: ["运算放大器", "虚短", "负反馈", "输出摆幅"],
     summary: "从电压差、负反馈和输出范围理解常见近似。",
@@ -82,6 +85,7 @@ const articles = [
   {
     id: "datasheet-terms",
     category: "english",
+    subcategory: "datasheets",
     title: "读懂数据手册里的 Typical 和 Maximum",
     keywords: ["数据手册", "Typical", "推荐工作条件", "绝对最大额定值"],
     summary: "从供电电压参数入手，分清典型值、推荐范围和绝对最大额定值。",
@@ -96,6 +100,7 @@ const articles = [
   {
     id: "before-fabrication",
     category: "pcb",
+    subcategory: "fabrication",
     title: "打板前复查板框、封装和 Gerber",
     keywords: ["PCB 打板", "板框", "封装", "Gerber", "钻孔文件"],
     summary: "出生产文件之前，用一份短清单做最后的人工复查。",
@@ -110,6 +115,7 @@ const articles = [
   {
     id: "multimeter-basics",
     category: "hardware",
+    subcategory: "debugging",
     title: "万用表入门 · 第一次测电压和通断",
     keywords: ["万用表", "电压测量", "通断测试", "低压电路"],
     summary: "用一块低压电路板练习，弄清表笔插孔、挡位和测量位置。",
