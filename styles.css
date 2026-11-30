@@ -339,6 +339,7 @@ dialog::backdrop { background: #11172299; }
   .header-inner { flex-wrap: wrap; justify-content: space-between; padding-block: 8px; }
   .header-nav { flex-basis: 100%; order: 1; margin-left: 0; }
   .header-nav a { flex: 1; justify-content: center; }
+  .notebook[data-category] .section-head { flex-direction: column; gap: 3px; }
 }
 @media (max-width: 360px) {
   .wrap, .reader { width: calc(100% - 24px); }
