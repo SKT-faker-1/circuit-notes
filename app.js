@@ -116,6 +116,7 @@ function inferredKeywords(article, body, headings) {
   const series = article.title.split(/·|\d{4}-\d{2}-\d{2}/)[0].trim()
     .replace(/^每日\s*|(?:学习简报|日报|动态)$/g, "").split("与").map(term => term.trim());
   const lead = body.querySelector("blockquote")?.textContent.match(/本期主线\s*[：:]\s*([^\n]+)/)?.[1];
+  const mainTopic = lead?.split(/[。！？】」》—–（(]/)[0].trim();
   const storyTitles = [...body.querySelectorAll("p > strong:first-child")]
     .map(strong => strong.textContent.match(/^\s*(?:\d+[.、]\s*)?【标题】\s*(.+)/)?.[1]).filter(Boolean);
   const topics = [lead, ...storyTitles, ...headings.map(node => node.textContent.trim()), article.summary];
@@ -124,12 +125,13 @@ function inferredKeywords(article, body, headings) {
     const clean = topic.replace(/^(?:(?:动态|主条|要点)\s*[\d一二三四五六七八九十]+\s*[:：]|\d+\s*[.、)]|第[一二三四五六七八九十]+部分)\s*/, "")
       .replace(/^[【「《（(\s]+/, "");
     if (generic.test(clean)) return [];
-    const names = clean.match(/\b[A-Za-z][A-Za-z0-9.+#-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9.+#-]*){0,2}|信号完整性|电源完整性|通道损耗|过孔残桩|人形机器人|伺服驱动|模仿学习|运动控制|具身智能|工业机器人|世界(?:[-– ]?动作)?模型|灵巧手|运动规划|端到端/g) ?? [];
+    const withoutMeasurements = clean.replace(/\b(?:sub-)?\d+(?:\.\d+)?\s*(?:[kMGT]?(?:bps|Hz|B\/s)|ps|ns|µs|us|ms|nm|mm|kg|mV|mA|dB)(?:\s*\/\s*pin)?\b/gi, " ");
+    const names = withoutMeasurements.match(/\b[A-Za-z][A-Za-z0-9.+#-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9.+#-]*){0,2}|信号完整性|电源完整性|通道损耗|过孔残桩|人形机器人|伺服驱动|模仿学习|运动控制|具身智能|工业机器人|世界(?:[-– ]?动作)?模型|灵巧手|运动规划|端到端/g) ?? [];
     if (names.length) return names.map(name => name.replace(/[.-]+$/, "")).filter(name => name.length > 1);
     const phrase = clean.split(/[：:，、；;。！？!?】」》—–（(]/)[0].trim();
     return /^[\p{L}\p{N}]/u.test(phrase) && phrase.length >= 2 && phrase.length <= 22 ? [phrase] : [];
   });
-  const related = [...terms, ...series, categoryNames.get(article.category)];
+  const related = [mainTopic?.length <= 28 ? mainTopic : "", ...terms, ...series, categoryNames.get(article.category)];
   return keywordList(related).slice(0, 6);
 }
 
@@ -157,8 +159,9 @@ function showArticlePosition(section, focus) {
 }
 
 function updateArticleOutline(article, body, outline, keywords) {
+  const first = body.firstElementChild;
+  if (first?.matches("h2") && first.textContent.trim() === article.title.trim()) first.remove();
   const headings = [...body.querySelectorAll("h2, h3, h4, h5, h6")].filter(node => node.textContent.trim());
-  if (headings[0]?.textContent.trim() === article.title.trim()) headings.shift();
   const sections = headings.filter(node => node.matches("h2, h3"));
   const targets = sections.length ? sections : headings.length ? headings : [body];
   const minLevel = Math.min(...targets.map(node => Number(node.tagName[1]) || 2));
