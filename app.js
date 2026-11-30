@@ -9,7 +9,6 @@ const hero = document.querySelector(".hero");
 const topics = document.querySelector("#topics");
 const topicsTitle = document.querySelector("#topics-title");
 const categoryNav = document.querySelector("#categories");
-const learningPath = document.querySelector("#learning-path");
 const notebook = document.querySelector("#notebook");
 const subcategoryNav = document.querySelector("#subcategory-nav");
 const heading = document.querySelector("#section-title");
@@ -41,7 +40,7 @@ let catalogState = "idle";
 let searchState = "idle";
 
 function showSections(...visible) {
-  for (const section of [hero, topics, learningPath, notebook, reader, roadmap, about]) {
+  for (const section of [hero, topics, notebook, reader, roadmap, about]) {
     section.hidden = !visible.includes(section);
   }
 }
@@ -480,7 +479,7 @@ function showArticleNotice(navigate) {
 function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
   if (showAll) showSections(notebook);
   else if (category) showSections(topics, notebook);
-  else showSections(hero, topics, learningPath, notebook);
+  else showSections(hero, topics, notebook);
   for (const entry of categoryNav.querySelectorAll("a")) {
     const selected = category && entry.hash === categoryHref(category.id);
     if (selected) entry.setAttribute("aria-current", "page");
@@ -509,15 +508,7 @@ function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
   } else if (category || showAll) {
     if (items.length || catalogState === "ready") content.push(makeList(items));
   } else {
-    const [feature, ...others] = items;
-    const grid = element("div", "home-grid");
-    const card = link("feature-card", articleHref(feature.id));
-    card.dataset.category = feature.category;
-    card.append(categoryLabel(feature.category),
-      element("h3", "", feature.title), element("p", "", feature.summary),
-      element("span", "article-meta", articleMeta(feature)));
-    grid.append(card, makeList(others.slice(0, 4)));
-    content.push(grid, link("list-more", "#notebook", "浏览全部文章"));
+    content.push(makeList(items.slice(0, 5)), link("list-more", "#notebook", "浏览全部文章"));
   }
   articleList.replaceChildren(...content);
 
@@ -533,7 +524,7 @@ function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
 function route(navigate, preservePosition = false) {
   const [page, encodedId, encodedSection] = window.location.hash.slice(1).split("/");
   const id = decodeHashPart(encodedId);
-  if (page === "roadmap" || page === "about") {
+  if (page === "roadmap" || page === "learning-path" || page === "about") {
     const section = page === "about" ? about : roadmap;
     const title = page === "about" ? aboutTitle : roadmapTitle;
     showSections(section);

@@ -9,10 +9,11 @@
   <meta name="description" content="硬件杂谈笔记，汇集每日新闻、硬件知识、专业书学习和英语学习。">
   <title>硬件杂谈笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=learning-columns-1">
+  <link rel="stylesheet" href="styles.css?v=home-1">
   <script src="content.js?v=learning-columns-1" defer></script>
   <script src="article-markdown.js?v=compact-1" defer></script>
-  <script src="app.js?v=learning-columns-1" defer></script>
+  <script src="app.js?v=home-1" defer></script>
+  <script src="home-carousel.js?v=1" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#notebook">跳到内容</a>
@@ -35,8 +36,19 @@
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-content">
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-frame">
+        <div class="hero-controls" role="group" aria-label="首页图片" hidden>
+          <button class="hero-motion" type="button" data-playing="true" aria-label="暂停图片轮播"></button>
+          <button class="hero-dot" type="button" aria-label="查看芯片特写" aria-pressed="true"></button>
+          <button class="hero-dot" type="button" aria-label="查看电路板" aria-pressed="false"></button>
+          <button class="hero-dot" type="button" aria-label="查看硬件测试台" aria-pressed="false"></button>
+        </div>
+        <div class="hero-slides" aria-hidden="true">
+          <img class="hero-slide is-current" src="pcb-industrial.jpg" alt="" width="1320" height="880" fetchpriority="high">
+          <img class="hero-slide" src="pcb-hero.jpg" alt="" width="1320" height="880" fetchpriority="low" loading="lazy" decoding="async">
+          <img class="hero-slide" src="images/topic-hardware.jpg" alt="" width="690" height="460" fetchpriority="low" loading="lazy" decoding="async">
+        </div>
         <div class="hero-copy">
           <h1 id="hero-title">硬件设计与实践</h1>
           <div class="hero-actions">
@@ -45,9 +57,6 @@
           </div>
         </div>
       </div>
-      <figure class="wrap hero-figure">
-        <img src="pcb-industrial.jpg" alt="石墨色电路板上的微控制器、金属引脚和焊点" width="1320" height="880" fetchpriority="high">
-      </figure>
     </section>
 
     <section class="wrap topics" id="topics" aria-labelledby="topics-title">
@@ -55,21 +64,6 @@
         <h2 id="topics-title" tabindex="-1">学习栏目</h2>
       </div>
       <nav class="categories" aria-label="文章栏目" id="categories"></nav>
-    </section>
-
-    <section class="wrap learning-path" id="learning-path" aria-labelledby="path-title">
-      <div class="path-copy">
-        <p class="path-label">PCB 实战</p>
-        <h2 id="path-title">从一块 LED 小板开始</h2>
-        <ol>
-          <li><a href="#article/first-board">画 LED 小板</a></li>
-          <li><a href="#article/before-fabrication">打板前检查</a></li>
-          <li><a href="#article/multimeter-basics">用万用表测量</a></li>
-        </ol>
-      </div>
-      <div class="path-image" aria-hidden="true">
-        <img src="pcb-hero.jpg" alt="" width="1320" height="880" loading="lazy">
-      </div>
     </section>
 
     <section class="wrap notebook" id="notebook" aria-labelledby="section-title" data-subcategories="{{ site.data.subcategories | jsonify | escape }}">
