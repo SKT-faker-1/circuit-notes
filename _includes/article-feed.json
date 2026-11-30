@@ -17,6 +17,7 @@
         "title": {{ entry.title | jsonify }},
         "summary": {{ entry.summary | default: "" | jsonify }},
         "date": {{ entry.date | date: "%Y-%m-%d" | default: "" | jsonify }},
+        "keywords": {{ entry.keywords | default: entry.tags | jsonify }},
         "bodyPath": {{ entry.url | remove_first: "/" | jsonify }}
       }
     {%- endif -%}

@@ -4,6 +4,8 @@
 
 Jekyll 为 Markdown 生成单篇 HTML，`articles-index.json` 只存文章目录。打开文章时加载对应正文，输入搜索词时加载 `articles-search.json`。已有的入门笔记保存在 `content.js`，首页学习路线在 `index.html`，样式在 `styles.css`。
 
+文章目录从正文小标题生成。写 Markdown 时，用 `##` 标记章节、用 `###` 标记下一级。可以在文章开头的 YAML 信息区添加 `keywords: [去耦电容, PCB 布局, 瞬态电流]`。网站也识别 `tags`，旧文章按标题和章节内容生成关键词。
+
 首页主图 `pcb-industrial.jpg` 为生成的石墨色 PCB 工业微距图，采用红色侧光。实战图 `pcb-hero.jpg` 为生成的深绿色 PCB 图。
 
 页面照片由图像生成工具制作，压缩后保存在 `images/`。

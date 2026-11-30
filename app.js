@@ -25,6 +25,7 @@ const searchResults = document.querySelector("#search-results");
 const siteRoot = new URL("./", document.baseURI);
 const articleBodies = new Map();
 const searchTexts = new Map();
+const wideReader = window.matchMedia("(min-width: 960px)");
 let siteArticles = articles;
 let catalogState = "idle";
 let searchState = "idle";
@@ -91,6 +92,108 @@ function articleMeta(article) {
 
 function articleHref(id) {
   return "#article/" + encodeURIComponent(id);
+}
+
+function decodeHashPart(value = "") {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return "";
+  }
+}
+
+function keywordList(value) {
+  const parts = Array.isArray(value) ? value : typeof value === "string" ? value.split(/[,，、;；]/) : [];
+  return [...new Set(parts.filter(part => typeof part === "string").map(part => part.trim()).filter(Boolean))];
+}
+
+function articleKeywords(article) {
+  const keywords = keywordList(article.keywords ?? article.tags);
+  return keywords.length ? keywords : article.inferredKeywords ?? [];
+}
+
+function inferredKeywords(article, body, headings) {
+  const series = article.title.split(/·|\d{4}-\d{2}-\d{2}/)[0].trim()
+    .replace(/^每日\s*|(?:学习简报|日报|动态)$/g, "").split("与").map(term => term.trim());
+  const lead = body.querySelector("blockquote")?.textContent.match(/本期主线\s*[：:]\s*([^\n]+)/)?.[1];
+  const storyTitles = [...body.querySelectorAll("p > strong:first-child")]
+    .map(strong => strong.textContent.match(/^\s*(?:\d+[.、]\s*)?【标题】\s*(.+)/)?.[1]).filter(Boolean);
+  const topics = [lead, ...storyTitles, ...headings.map(node => node.textContent.trim()), article.summary];
+  const generic = /^(?:主条|动态|要点|简讯|补收|用法|导读|参考|原始链接|延伸阅读|动手练习|总结|结论|附录|目录|来源|事件内容|技术核心|工程视角|说明)(?:\s*[\d一二三四五六七八九十]+)?$|^(?:筛选窗口|选题窗口|已规避|去重)/;
+  const terms = topics.filter(Boolean).flatMap(topic => {
+    const clean = topic.replace(/^(?:(?:动态|主条|要点)\s*[\d一二三四五六七八九十]+\s*[:：]|\d+\s*[.、)]|第[一二三四五六七八九十]+部分)\s*/, "")
+      .replace(/^[【「《（(\s]+/, "");
+    if (generic.test(clean)) return [];
+    const names = clean.match(/\b[A-Za-z][A-Za-z0-9.+#-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9.+#-]*){0,2}|信号完整性|电源完整性|通道损耗|过孔残桩|人形机器人|伺服驱动|模仿学习|运动控制|具身智能|工业机器人|世界(?:[-– ]?动作)?模型|灵巧手|运动规划|端到端/g) ?? [];
+    if (names.length) return names.map(name => name.replace(/[.-]+$/, "")).filter(name => name.length > 1);
+    const phrase = clean.split(/[：:，、；;。！？!?】」》—–（(]/)[0].trim();
+    return /^[\p{L}\p{N}]/u.test(phrase) && phrase.length >= 2 && phrase.length <= 22 ? [phrase] : [];
+  });
+  const related = [...terms, ...series, categoryNames.get(article.category)];
+  return keywordList(related).slice(0, 6);
+}
+
+function displayKeywords(list, keywords) {
+  list.hidden = !keywords.length;
+  list.querySelector("ul").replaceChildren(...keywords.map(keyword => element("li", "", keyword)));
+}
+
+function showArticlePosition(section, focus) {
+  const outline = reader.querySelector(".reader-toc");
+  outline?.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  if (!section) {
+    if (focus) {
+      reader.querySelector("#article-title").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    return;
+  }
+  const entry = [...(outline?.querySelectorAll("a") ?? [])].find(link => link.dataset.section === section);
+  const target = document.getElementById(section);
+  if (!entry || !target) return;
+  entry.setAttribute("aria-current", "location");
+  if (focus) target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}
+
+function updateArticleOutline(article, body, outline, keywords) {
+  const headings = [...body.querySelectorAll("h2, h3, h4, h5, h6")].filter(node => node.textContent.trim());
+  if (headings[0]?.textContent.trim() === article.title.trim()) headings.shift();
+  const sections = headings.filter(node => node.matches("h2, h3"));
+  const targets = sections.length ? sections : headings.length ? headings : [body];
+  const minLevel = Math.min(...targets.map(node => Number(node.tagName[1]) || 2));
+  const used = new Set();
+  const list = outline.querySelector("ol");
+  for (const target of targets) {
+    const title = target === body ? "正文" : target.textContent.replace(/\s+/g, " ").trim();
+    const slug = title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-|-$/g, "");
+    const base = "section-" + (Array.from(slug).slice(0, 72).join("") || "正文");
+    let sectionId = base;
+    for (let duplicate = 2; used.has(sectionId); duplicate++) sectionId = base + "-" + duplicate;
+    used.add(sectionId);
+    target.id = sectionId;
+    target.tabIndex = -1;
+    target.classList.add("reader-anchor");
+    const item = element("li");
+    item.style.setProperty("--toc-depth", Math.min(2, (Number(target.tagName[1]) || 2) - minLevel));
+    const entry = link("", articleHref(article.id) + "/" + encodeURIComponent(sectionId), title);
+    entry.dataset.section = sectionId;
+    entry.addEventListener("click", event => {
+      if (window.location.hash !== entry.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showArticlePosition(sectionId, true);
+    });
+    item.append(entry);
+    list.append(item);
+  }
+  outline.hidden = false;
+  if (keywords.hidden) {
+    article.inferredKeywords = inferredKeywords(article, body, headings);
+    displayKeywords(keywords, article.inferredKeywords);
+    if (searchDialog.open) renderSearch();
+  }
+  const section = decodeHashPart(window.location.hash.split("/")[2]);
+  if (!reader.hidden && section) showArticlePosition(section, true);
 }
 
 function issueUrl(title, lines) {
@@ -176,13 +279,35 @@ function showReadingPage(article, navigate) {
   const title = element("h1", "", article.title);
   title.id = "article-title";
   title.tabIndex = -1;
+  const keywords = element("div", "reader-keywords");
+  const keywordItems = element("ul");
+  keywordItems.setAttribute("aria-label", "关键词");
+  keywords.append(element("span", "", "关键词"), keywordItems);
+  displayKeywords(keywords, articleKeywords(article));
+  const outline = element("details", "reader-toc");
+  outline.hidden = true;
+  outline.open = wideReader.matches;
+  const toc = element("nav");
+  toc.setAttribute("aria-label", "文章目录");
+  toc.append(element("ol"));
+  outline.append(element("summary", "", "文章目录"), toc);
+  const layout = element("div", "reader-layout");
+  const content = element("div", "reader-content");
   const body = element("div", "reader-body");
+  content.append(body, readerFeedback(article));
+  layout.append(outline, content);
+  const labelRow = element("div");
+  labelRow.append(label);
+  reader.replaceChildren(back, labelRow, title, element("div", "article-meta", articleMeta(article)),
+    keywords, element("p", "reader-summary", article.summary), layout);
+  document.title = article.title + " | " + siteName;
+  if (navigate) showArticlePosition("", true);
   if (article.bodyUrl || article.html) {
-    fillArticleBody(article, body);
-  } else {
-    for (const [subtitle, copy] of article.sections) {
-      body.append(element("h2", "", subtitle), element("p", "", copy));
-    }
+    fillArticleBody(article, body, outline, keywords);
+    return;
+  }
+  for (const [subtitle, copy] of article.sections) {
+    body.append(element("h2", "", subtitle), element("p", "", copy));
   }
   if (article.practice) {
     const practice = element("aside", "practice");
@@ -194,20 +319,13 @@ function showReadingPage(article, navigate) {
     source.append(link("", article.source.url, article.source.title));
     body.append(source);
   }
-  const labelRow = element("div");
-  labelRow.append(label);
-  reader.replaceChildren(back, labelRow, title, element("div", "article-meta", articleMeta(article)),
-    element("p", "reader-summary", article.summary), body, readerFeedback(article));
-  document.title = article.title + " | " + siteName;
-  if (navigate) {
-    title.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-  }
+  updateArticleOutline(article, body, outline, keywords);
 }
 
-async function fillArticleBody(article, body) {
+async function fillArticleBody(article, body, outline, keywords) {
   if (article.html) {
     body.replaceChildren(renderMarkdown(article, article.html));
+    updateArticleOutline(article, body, outline, keywords);
     return;
   }
   body.replaceChildren(loadingNote("正在加载正文…"));
@@ -225,9 +343,11 @@ async function fillArticleBody(article, body) {
   }
   try {
     const html = await articleBodies.get(article.id);
-    if (body.isConnected) body.replaceChildren(renderMarkdown(article, html));
+    if (!body.isConnected) return;
+    body.replaceChildren(renderMarkdown(article, html));
+    updateArticleOutline(article, body, outline, keywords);
   } catch {
-    if (body.isConnected) body.replaceChildren(loadingNote("正文暂时加载失败。", () => fillArticleBody(article, body)));
+    if (body.isConnected) body.replaceChildren(loadingNote("正文暂时加载失败。", () => fillArticleBody(article, body, outline, keywords)));
   }
 }
 
@@ -292,13 +412,8 @@ function showNotebook(category, showAll, navigate, scrollTarget) {
 }
 
 function route(navigate, preservePosition = false) {
-  const [page, encodedId] = window.location.hash.slice(1).split("/");
-  let id;
-  try {
-    id = decodeURIComponent(encodedId ?? "");
-  } catch {
-    id = "";
-  }
+  const [page, encodedId, encodedSection] = window.location.hash.slice(1).split("/");
+  const id = decodeHashPart(encodedId);
   if (page === "roadmap" || page === "about") {
     const section = page === "about" ? about : roadmap;
     const title = page === "about" ? aboutTitle : roadmapTitle;
@@ -310,8 +425,8 @@ function route(navigate, preservePosition = false) {
   }
   const article = page === "article" && siteArticles.find(item => item.id === id);
   if (article) {
-    if (preservePosition && !reader.hidden && reader.dataset.article === article.id) return;
-    showReadingPage(article, navigate);
+    if (reader.hidden || reader.dataset.article !== article.id) showReadingPage(article, navigate);
+    else if (!preservePosition) showArticlePosition(decodeHashPart(encodedSection), navigate);
     return;
   }
   if (page === "article") {
@@ -334,6 +449,7 @@ function renderSearch() {
   if (searchState === "idle") loadSearch();
   const matches = siteArticles.filter(article => {
     const index = [article.title, article.summary, categoryNames.get(article.category),
+      ...articleKeywords(article),
       searchTexts.get(article.id) ?? article.searchText, ...(article.sections ?? []).flat(), article.practice].join(" ").toLocaleLowerCase();
     return terms.every(term => index.includes(term));
   });
@@ -375,6 +491,10 @@ searchResults.addEventListener("click", event => {
   if (event.target.closest("a")) searchDialog.close();
 });
 window.addEventListener("hashchange", () => route(true));
+wideReader.addEventListener?.("change", event => {
+  const outline = reader.querySelector(".reader-toc");
+  if (outline) outline.open = event.matches;
+});
 
 async function loadArticles(firstVisit = false) {
   if (catalogState === "loading") return;
@@ -382,7 +502,7 @@ async function loadArticles(firstVisit = false) {
   route(false, !firstVisit);
   if (searchDialog.open) renderSearch();
   try {
-    const readCatalog = () => fetchResource("articles-index.json?v=compact-1", "json");
+    const readCatalog = () => fetchResource("articles-index.json?v=reader-1", "json");
     const published = await readCatalog().catch(readCatalog);
     if (!Array.isArray(published)) throw new Error("Invalid article index");
     const ids = new Set(articles.map(article => article.id));
