@@ -1,6 +1,8 @@
 "use strict";
 
 const siteName = "硬件杂谈笔记";
+const feedbackRepository = "https://github.com/SKT-faker-1/circuit-notes";
+const publicSite = "https://skt-faker-1.github.io/circuit-notes/";
 const categoryNames = new Map(categories.map(category => [category.id, category.title]));
 const hero = document.querySelector(".hero");
 const topics = document.querySelector("#topics");
@@ -14,6 +16,8 @@ const articleList = document.querySelector("#articles");
 const reader = document.querySelector("#reader");
 const roadmap = document.querySelector("#roadmap");
 const roadmapTitle = document.querySelector("#roadmap-title");
+const about = document.querySelector("#about");
+const aboutTitle = document.querySelector("#about-title");
 const searchDialog = document.querySelector("#search-dialog");
 const searchButton = document.querySelector("#open-search");
 const searchInput = document.querySelector("#search-input");
@@ -26,7 +30,7 @@ let catalogState = "idle";
 let searchState = "idle";
 
 function showSections(...visible) {
-  for (const section of [hero, topics, learningPath, notebook, reader, roadmap]) {
+  for (const section of [hero, topics, learningPath, notebook, reader, roadmap, about]) {
     section.hidden = !visible.includes(section);
   }
 }
@@ -87,6 +91,35 @@ function articleMeta(article) {
 
 function articleHref(id) {
   return "#article/" + encodeURIComponent(id);
+}
+
+function issueUrl(title, lines) {
+  const url = new URL(feedbackRepository + "/issues/new");
+  url.search = new URLSearchParams({ title, body: lines.join("\n") }).toString();
+  return url.href;
+}
+
+document.querySelector("#site-feedback-new").href = issueUrl("本站留言", [
+  "### 想说的话", "", "", "### 相关页面（可选）", ""
+]);
+
+function readerFeedback(article) {
+  const panel = element("aside", "reader-feedback");
+  const title = element("h2", "", "文章勘误");
+  title.id = "reader-feedback-title";
+  panel.setAttribute("aria-labelledby", title.id);
+  const note = element("p", "feedback-note", "请注明有问题的段落或图表。勘误会在 GitHub 公开显示，提交需要登录。");
+  note.id = "errata-note";
+  const articleUrl = new URL(articleHref(article.id), publicSite);
+  const url = issueUrl("勘误 · " + article.title, [
+    "### 对应文章", "", article.title, articleUrl.href, "",
+    "### 出错位置", "", "", "### 有问题的原文", "", "",
+    "### 建议更正", "", "", "### 参考依据（可选）", ""
+  ]);
+  const submit = link("secondary-button errata-link", url, "提交勘误");
+  submit.setAttribute("aria-describedby", note.id);
+  panel.append(title, note, submit);
+  return panel;
 }
 
 function newestFirst(first, second) {
@@ -164,7 +197,7 @@ function showReadingPage(article, navigate) {
   const labelRow = element("div");
   labelRow.append(label);
   reader.replaceChildren(back, labelRow, title, element("div", "article-meta", articleMeta(article)),
-    element("p", "reader-summary", article.summary), body);
+    element("p", "reader-summary", article.summary), body, readerFeedback(article));
   document.title = article.title + " | " + siteName;
   if (navigate) {
     title.focus({ preventScroll: true });
@@ -266,10 +299,12 @@ function route(navigate, preservePosition = false) {
   } catch {
     id = "";
   }
-  if (page === "roadmap") {
-    showSections(roadmap);
-    document.title = "硬件学习之路 | " + siteName;
-    if (navigate) roadmapTitle.focus({ preventScroll: true });
+  if (page === "roadmap" || page === "about") {
+    const section = page === "about" ? about : roadmap;
+    const title = page === "about" ? aboutTitle : roadmapTitle;
+    showSections(section);
+    document.title = title.textContent + " | " + siteName;
+    if (navigate) title.focus({ preventScroll: true });
     if (!preservePosition) window.scrollTo(0, 0);
     return;
   }

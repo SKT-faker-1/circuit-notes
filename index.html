@@ -7,10 +7,10 @@
   <meta name="description" content="硬件杂谈笔记，汇集每日新闻、硬件知识、PCB知识、每周总结和英语学习。">
   <title>硬件杂谈笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=compact-1">
+  <link rel="stylesheet" href="styles.css?v=about-1">
   <script src="content.js?v=topics-1" defer></script>
   <script src="article-markdown.js?v=compact-1" defer></script>
-  <script src="app.js?v=compact-1" defer></script>
+  <script src="app.js?v=about-1" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#notebook">跳到内容</a>
@@ -24,6 +24,7 @@
         <a href="#home">首页</a>
         <a href="#topics">学习栏目</a>
         <a href="#notebook">全部文章</a>
+        <a href="#about">关于本站</a>
       </nav>
       <button class="search-button" type="button" id="open-search" aria-label="搜索文章">
         <span class="magnifier" aria-hidden="true"></span><span class="search-label">搜索文章</span>
@@ -112,6 +113,33 @@
       </ol>
       <a class="secondary-button" href="#category/hardware">浏览全部硬件知识</a>
     </section>
+    <section class="wrap guide" id="about" hidden aria-labelledby="about-title">
+      <header class="guide-header">
+        <h1 id="about-title" tabindex="-1">关于本站</h1>
+        <p>这是一个从补课开始的硬件学习笔记站。我把学习中卡住的问题、补上的知识和动手验证的过程记在这里。</p>
+      </header>
+      <div class="about-grid">
+        <section class="about-panel" aria-labelledby="about-method-title">
+          <h2 id="about-method-title">这些笔记怎么写</h2>
+          <p>学明白一件事，就用自己的话再讲一遍。我习惯先问它解决什么问题，再配合原理图、实例或测量把概念讲清楚。写到公式时，也会交代它怎么来的、在哪些条件下能用。</p>
+          <a class="secondary-button" href="#roadmap">查看学习路线</a>
+        </section>
+        <section class="about-panel" aria-labelledby="about-sources-title">
+          <h2 id="about-sources-title">参考资料与勘误</h2>
+          <p>教材、器件手册和公开资料是这些笔记的参考。查器件参数和适用条件时，可以沿着文中的出处核对原文。发现表述、图示或引用有误，欢迎在文章底部提交勘误。</p>
+        </section>
+      </div>
+      <section class="about-panel about-feedback" aria-labelledby="about-feedback-title">
+        <h2 id="about-feedback-title">联系与留言</h2>
+        <p>可以用 GitHub Issues 联系我，反馈问题，也可以提出想看的主题。</p>
+        <div class="feedback-actions">
+          <a class="primary-button" id="site-feedback-new" href="https://github.com/SKT-faker-1/circuit-notes/issues/new" aria-describedby="feedback-note">在 GitHub 留言</a>
+          <a class="secondary-button" href="https://github.com/SKT-faker-1/circuit-notes/issues">查看留言与勘误</a>
+          <a class="secondary-button" href="https://github.com/SKT-faker-1">作者 GitHub · @SKT-faker-1</a>
+        </div>
+        <p class="feedback-note" id="feedback-note">留言会公开显示，提交需要登录 GitHub。</p>
+      </section>
+    </section>
     <noscript><p class="wrap">请启用 JavaScript，查看站内文章和栏目。</p></noscript>
   </main>
 
@@ -120,6 +148,7 @@
       <a class="brand footer-brand" href="#home"><span class="brand-icon" aria-hidden="true"><i></i></span><span>硬件杂谈笔记</span></a>
       <nav class="footer-links" aria-label="页脚导航">
         <a href="#home">回到首页</a>
+        <a href="#about">关于本站</a>
       </nav>
     </div>
   </footer>
