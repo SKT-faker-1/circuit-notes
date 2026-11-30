@@ -306,28 +306,46 @@ function makeList(items, titleTag = "h3", emptyMessage = "这个专栏还没有�
   return list;
 }
 
-function renderSubcategoryNav(category, groups, selected) {
+function renderSubcategoryNav(category, groups, selected, byGroup) {
   if (!subcategoryNav) return;
   subcategoryNav.hidden = !groups;
   if (!groups) return;
   const active = categoryHref(category.id, selected);
-  if (subcategoryNav.dataset.active === active) return;
-  subcategoryNav.dataset.active = active;
-  const options = [["", "全部"], ...groups, [uncategorized, "未分类"]];
-  subcategoryNav.replaceChildren(...options.map(([id, title]) => {
-    const item = link("subcategory-link", categoryHref(category.id, id), title);
-    if (id === selected) item.setAttribute("aria-current", "page");
-    return item;
-  }));
+  if (subcategoryNav.dataset.active !== active) {
+    subcategoryNav.dataset.active = active;
+    subcategoryNav.classList.toggle("subcategory-overview", !selected);
+    const options = [...groups, [uncategorized, "未分类"]];
+    if (selected) options.unshift(["", "全部分类"]);
+    subcategoryNav.replaceChildren(...options.map(([id, title]) => {
+      const item = link("subcategory-link", categoryHref(category.id, id));
+      item.append(element("span", "subcategory-name", title));
+      if (id === selected) item.setAttribute("aria-current", "page");
+      if (!selected) {
+        const count = element("span", "subcategory-count");
+        count.dataset.subcategory = id;
+        item.append(count);
+      }
+      return item;
+    }));
+  }
+  if (!selected) {
+    for (const count of subcategoryNav.querySelectorAll(".subcategory-count")) {
+      count.textContent = catalogState === "ready" ? (byGroup.get(count.dataset.subcategory)?.length ?? 0) + " 篇" : "";
+    }
+  }
 }
 
-function makeSubcategoryGroups(items, groups, selected) {
+function groupArticles(items) {
   const byGroup = new Map();
   for (const article of items) {
     const id = articleSubcategory(article);
     if (!byGroup.has(id)) byGroup.set(id, []);
     byGroup.get(id).push(article);
   }
+  return byGroup;
+}
+
+function makeSubcategoryGroups(byGroup, groups, selected) {
   const ordered = [...groups, [uncategorized, "未分类"]];
   return ordered.filter(([id]) => (!selected || id === selected) && (byGroup.has(id) || (selected && catalogState === "ready"))).map(([id, title]) => {
     const group = element("section", "subcategory-group");
@@ -337,11 +355,26 @@ function makeSubcategoryGroups(items, groups, selected) {
   });
 }
 
+function readerNavigation(article) {
+  const categoryTitle = categoryNames.get(article.category);
+  const parentHref = categoryHref(article.category);
+  const subcategory = articleSubcategory(article);
+  if (!subcategory) return link("reader-back", parentHref, "返回" + categoryTitle);
+  const subcategoryTitle = subcategories.get(article.category).get(subcategory) ?? "未分类";
+  const navigation = element("nav", "reader-breadcrumbs");
+  navigation.setAttribute("aria-label", "文章所属分类");
+  const separator = element("span", "", "›");
+  separator.setAttribute("aria-hidden", "true");
+  navigation.append(link("reader-crumb", parentHref, categoryTitle), separator,
+    link("reader-back", categoryHref(article.category, subcategory), subcategoryTitle));
+  return navigation;
+}
+
 function showReadingPage(article, navigate) {
   showSections(reader);
   reader.dataset.category = article.category;
   reader.dataset.article = article.id;
-  const back = link("reader-back", categoryHref(article.category, articleSubcategory(article)), "返回" + categoryNames.get(article.category));
+  const back = readerNavigation(article);
   const label = categoryLabel(article.category);
   const title = element("h1", "", article.title);
   title.id = "article-title";
@@ -451,9 +484,10 @@ function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
   if (category) notebook.dataset.category = category.id;
   else delete notebook.dataset.category;
   const groups = subcategories.get(category?.id);
+  const byGroup = groups ? groupArticles(items) : null;
   const selected = groups && (subcategory === uncategorized || groups.has(subcategory)) ? subcategory : "";
   const selectedTitle = selected === uncategorized ? "未分类" : groups?.get(selected);
-  renderSubcategoryNav(category, groups, selected);
+  renderSubcategoryNav(category, groups, selected, byGroup);
   heading.textContent = category ? category.title : showAll ? "全部文章" : "最近更新";
   sectionMeta.textContent = category ? category.description : catalogState === "ready" ? "共 " + siteArticles.length + " 篇" : "";
   document.title = [selectedTitle, category?.title, siteName].filter(Boolean).join(" | ");
@@ -461,7 +495,7 @@ function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
   if (catalogState === "loading") content.push(loadingNote("正在更新文章列表…"));
   if (catalogState === "error") content.push(loadingNote("新文章列表暂时加载失败。", loadArticles));
   if (groups) {
-    const sections = makeSubcategoryGroups(items, groups, selected);
+    const sections = makeSubcategoryGroups(byGroup, groups, selected);
     if (sections.length) content.push(...sections);
     else if (catalogState === "ready") content.push(makeList([]));
   } else if (category || showAll) {
