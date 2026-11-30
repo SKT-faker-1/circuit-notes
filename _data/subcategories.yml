@@ -12,10 +12,6 @@ hardware:
   emc: 电磁兼容（EMC）
   si-pi: 信号与电源完整性（SI/PI）
   thermal-design: 热设计
-pcb:
-  schematic: 原理图与封装
-  layout: 布局与布线
-  fabrication: 打板与验板
 english:
   datasheets: 数据手册阅读（Reading Datasheets）
   vocabulary: 硬件英语术语（Hardware Terminology）

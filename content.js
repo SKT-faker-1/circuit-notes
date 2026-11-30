@@ -2,7 +2,6 @@
 const categories = [
   { id: "news", title: "每日新闻", icon: "≡", description: "电子行业和设计工具动态，附原始来源。" },
   { id: "hardware", title: "硬件知识", icon: "∿", description: "从器件、电源和接口，到信号完整性与调试。" },
-  { id: "pcb", title: "PCB知识", icon: "⊞", description: "原理图、布局布线与打板检查。" },
   { id: "books", title: "专业书学习", icon: "▤", description: "按学科阅读教材，记录概念、例题与实验。" },
   { id: "english", title: "英语学习", icon: "Aa", description: "用数据手册和硬件文档里的用法学技术英语。" }
 ];

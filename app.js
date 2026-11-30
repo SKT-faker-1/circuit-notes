@@ -4,6 +4,7 @@ const siteName = "硬件杂谈笔记";
 const feedbackRepository = "https://github.com/SKT-faker-1/circuit-notes";
 const publicSite = "https://skt-faker-1.github.io/circuit-notes/";
 const categoryNames = new Map(categories.map(category => [category.id, category.title]));
+const articleCategoryNames = new Map([...categoryNames, ["pcb", "PCB 实战"]]);
 const hero = document.querySelector(".hero");
 const topics = document.querySelector("#topics");
 const topicsTitle = document.querySelector("#topics-title");
@@ -140,7 +141,7 @@ function inferredKeywords(article, body, headings) {
     const phrase = clean.split(/[：:，、；;。！？!?】」》—–（(]/)[0].trim();
     return /^[\p{L}\p{N}]/u.test(phrase) && phrase.length >= 2 && phrase.length <= 22 ? [phrase] : [];
   });
-  const related = [mainTopic?.length <= 28 ? mainTopic : "", ...terms, ...series, categoryNames.get(article.category)];
+  const related = [mainTopic?.length <= 28 ? mainTopic : "", ...terms, ...series, articleCategoryNames.get(article.category)];
   return keywordList(related).slice(0, 6);
 }
 
@@ -276,7 +277,7 @@ function categoryHref(id, subcategory = "") {
 }
 
 function categoryLabel(id) {
-  const label = element("span", "article-label", categoryNames.get(id));
+  const label = element("span", "article-label", articleCategoryNames.get(id));
   label.dataset.category = id;
   return label;
 }
@@ -363,6 +364,7 @@ function makeSubcategoryGroups(byGroup, groups, selected) {
 
 function readerNavigation(article) {
   const categoryTitle = categoryNames.get(article.category);
+  if (!categoryTitle) return link("reader-back", "#roadmap", "返回硬件学习之路");
   const parentHref = categoryHref(article.category);
   const subcategory = articleSubcategory(article);
   if (!subcategory) return link("reader-back", parentHref, "返回" + categoryTitle);
@@ -485,7 +487,7 @@ function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
     else entry.removeAttribute("aria-current");
   }
 
-  const items = category ? siteArticles.filter(article => article.category === category.id) : siteArticles;
+  const items = siteArticles.filter(article => category ? article.category === category.id : categoryNames.has(article.category));
   if (category?.id === "news") items.sort(newestFirst);
   if (category) notebook.dataset.category = category.id;
   else delete notebook.dataset.category;
@@ -495,7 +497,7 @@ function showNotebook(category, subcategory, showAll, navigate, scrollTarget) {
   const selectedTitle = selected === uncategorized ? "未分类" : groups?.get(selected);
   renderSubcategoryNav(category, groups, selected, byGroup);
   heading.textContent = category ? category.title : showAll ? "全部文章" : "最近更新";
-  sectionMeta.textContent = category ? category.description : catalogState === "ready" ? "共 " + siteArticles.length + " 篇" : "";
+  sectionMeta.textContent = category ? category.description : catalogState === "ready" ? "共 " + items.length + " 篇" : "";
   document.title = [selectedTitle, category?.title, siteName].filter(Boolean).join(" | ");
   const content = [];
   if (catalogState === "loading") content.push(loadingNote("正在更新文章列表…"));
@@ -571,6 +573,7 @@ function renderSearch() {
   const terms = query.split(/\s+/);
   if (searchState === "idle") loadSearch();
   const matches = siteArticles.filter(article => {
+    if (!categoryNames.has(article.category)) return false;
     const index = [article.title, article.summary, categoryNames.get(article.category),
       subcategories.get(article.category)?.get(article.subcategory),
       ...articleKeywords(article),
@@ -632,7 +635,7 @@ async function loadArticles(firstVisit = false) {
     const ids = new Set(articles.map(article => article.id));
     const notes = [];
     for (const article of published) {
-      if (!article || !categoryNames.has(currentCategory(article.category)) || typeof article.title !== "string" ||
+      if (!article || !articleCategoryNames.has(currentCategory(article.category)) || typeof article.title !== "string" ||
           typeof article.id !== "string" || ids.has(article.id)) continue;
       const bodyUrl = resolveBodyPath(article.bodyPath);
       if (!bodyUrl && typeof article.html !== "string") continue;
