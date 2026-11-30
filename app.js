@@ -29,6 +29,12 @@ const searchTexts = new Map();
 const wideReader = window.matchMedia("(min-width: 960px)");
 const uncategorized = "uncategorized";
 const subcategories = readSubcategories();
+const previousHardwareSections = new Map([
+  ["basics", ["hardware", "components"]],
+  ["power", ["hardware", "power-design"]],
+  ["analog", ["books", "analog"]],
+  ["digital", ["books", "digital"]]
+]);
 let siteArticles = articles;
 let catalogState = "idle";
 let searchState = "idle";
@@ -544,10 +550,16 @@ function route(navigate, preservePosition = false) {
     showArticleNotice(navigate);
     return;
   }
-  const category = page === "category" && categories.find(item => item.id === currentCategory(id));
+  let categoryId = currentCategory(id);
+  let subcategory = decodeHashPart(encodedSection);
+  if (page === "category" && categoryId === "hardware" && !subcategories.get(categoryId)?.has(subcategory)) {
+    const previous = previousHardwareSections.get(subcategory);
+    if (previous && subcategories.get(previous[0])?.has(previous[1])) [categoryId, subcategory] = previous;
+  }
+  const category = page === "category" && categories.find(item => item.id === categoryId);
   const showAll = page === "notebook";
   const scrollTarget = preservePosition ? null : page === "topics" ? topics : category || showAll ? notebook : null;
-  showNotebook(category, decodeHashPart(encodedSection), showAll, navigate, scrollTarget);
+  showNotebook(category, subcategory, showAll, navigate, scrollTarget);
 }
 
 function renderSearch() {
@@ -614,7 +626,7 @@ async function loadArticles(firstVisit = false) {
   route(false, !firstVisit);
   if (searchDialog.open) renderSearch();
   try {
-    const readCatalog = () => fetchResource("articles-index.json?v=subcategories-1", "json");
+    const readCatalog = () => fetchResource("articles-index.json?v=hardware-topics-1", "json");
     const published = await readCatalog().catch(readCatalog);
     if (!Array.isArray(published)) throw new Error("Invalid article index");
     const ids = new Set(articles.map(article => article.id));

@@ -2,7 +2,7 @@
 title: "硬件入门 · 先认识电源、负载和地"
 summary: "用一条闭合的电流路径，读懂最简单的 LED 原理图。"
 date: 2026-11-29
-subcategory: basics
+subcategory: components
 keywords: [电源, 负载, 参考地, 电流路径, LED]
 ---
 

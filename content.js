@@ -1,7 +1,7 @@
 // 新文章加到下方列表顶部。id 用短英文串，category 对应栏目 id。
 const categories = [
   { id: "news", title: "每日新闻", icon: "≡", description: "电子行业和设计工具动态，附原始来源。" },
-  { id: "hardware", title: "硬件知识", icon: "∿", description: "认识元器件、读原理图、学电路调试。" },
+  { id: "hardware", title: "硬件知识", icon: "∿", description: "从器件、电源和接口，到信号完整性与调试。" },
   { id: "pcb", title: "PCB知识", icon: "⊞", description: "原理图、布局布线与打板检查。" },
   { id: "books", title: "专业书学习", icon: "▤", description: "按学科阅读教材，记录概念、例题与实验。" },
   { id: "english", title: "英语学习", icon: "Aa", description: "用数据手册和硬件文档里的用法学技术英语。" }
@@ -27,7 +27,7 @@ const articles = [
   {
     id: "decoupling",
     category: "hardware",
-    subcategory: "power",
+    subcategory: "power-design",
     title: "去耦电容为什么要靠近芯片电源脚？",
     keywords: ["去耦电容", "芯片供电", "瞬态电流", "回路面积"],
     summary: "沿着电流回路看懂去耦电容的位置和走线。",
@@ -69,7 +69,7 @@ const articles = [
   },
   {
     id: "op-amp",
-    category: "hardware",
+    category: "books",
     subcategory: "analog",
     title: "模电笔记 · 运放的虚短什么时候成立？",
     keywords: ["运算放大器", "虚短", "负反馈", "输出摆幅"],
