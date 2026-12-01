@@ -9,10 +9,10 @@
   <meta name="description" content="硬件杂谈笔记，汇集每日新闻、硬件知识、专业书学习和英语学习。">
   <title>硬件杂谈笔记</title>
   <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=home-1">
-  <script src="content.js?v=learning-columns-1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=keywords-1">
+  <script src="content.js?v=keywords-1" defer></script>
   <script src="article-markdown.js?v=compact-1" defer></script>
-  <script src="app.js?v=home-1" defer></script>
+  <script src="app.js?v=keywords-1" defer></script>
   <script src="home-carousel.js?v=1" defer></script>
 </head>
 <body id="home">
@@ -66,12 +66,11 @@
       <nav class="categories" aria-label="文章栏目" id="categories"></nav>
     </section>
 
-    <section class="wrap notebook" id="notebook" aria-labelledby="section-title" data-subcategories="{{ site.data.subcategories | jsonify | escape }}">
+    <section class="wrap notebook" id="notebook" aria-labelledby="section-title">
       <div class="section-head">
         <h2 id="section-title" tabindex="-1">最近更新</h2>
         <p id="section-meta"></p>
       </div>
-      <nav class="subcategory-nav" id="subcategory-nav" aria-label="子分类" hidden></nav>
       <div id="articles"></div>
     </section>
 
@@ -156,7 +155,7 @@
       <form method="dialog"><button type="submit" class="close-button" aria-label="关闭搜索">×</button></form>
     </div>
     <label class="sr-only" for="search-input">输入关键词</label>
-    <input id="search-input" type="search" placeholder="试试 PCB、模电或数据手册" autocomplete="off" autofocus>
+    <input id="search-input" type="search" placeholder="搜索关键词、标题或正文" autocomplete="off" autofocus>
     <div id="search-results" aria-live="polite"></div>
   </dialog>
 </body>

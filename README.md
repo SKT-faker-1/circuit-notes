@@ -1,23 +1,21 @@
 # 硬件杂谈笔记
 
-## 发文与子分类
-
-在 [`_data/subcategories.yml`](_data/subcategories.yml) 中维护子分类。每行左侧是分类代号，右侧是显示名称。新增、删除或移动一行即可调整分类。改显示名称时保留原代号，文章会继续归到同一分类。
+## 发文与关键词
 
 专业书笔记上传到 `articles/books/`，图片和视频放在 `articles/books/media/`。例如，模电笔记可在 Markdown 开头写：
 
 ```yaml
 ---
 title: 模拟电子技术 · 认识差分放大电路
-subcategory: analog
+keywords: [模电, 差分放大电路]
 ---
 ```
 
-硬件和英语文章也用 `subcategory` 填对应栏目下的代号。没有填写或分类已删除的文章会归到「未分类」。每日新闻继续按日期浏览。提交到 `main` 后，由作者审核本次部署再上线。
+关键词可用电源设计、EMC、数电、数据手册阅读等具体主题。同一主题使用一致的写法，点击关键词即可浏览带有该词的文章。提交到 `main` 后，由作者审核本次部署再上线。
 
 ## 网站构建
 
-Jekyll 为 Markdown 生成单篇 HTML，`articles-index.json` 只存文章目录。打开文章时加载对应正文，输入搜索词时加载 `articles-search.json`。已有的入门笔记保存在 `content.js`，首页学习路线在 `index.html`，样式在 `styles.css`。
+Jekyll 为 Markdown 生成单篇 HTML，`articles-index.json` 存放文章目录。打开文章时加载对应正文。检索关键词时加载 `articles-keywords.json`，全文搜索使用 `articles-search.json`。已有的入门笔记保存在 `content.js`，首页学习路线在 `index.html`，样式在 `styles.css`。
 
 文章目录从正文小标题生成。写 Markdown 时，用 `##` 标记章节、用 `###` 标记下一级。可以在文章开头的 YAML 信息区添加 `keywords: [去耦电容, PCB 布局, 瞬态电流]`。网站也识别 `tags`，旧文章按标题和章节内容生成关键词。
 

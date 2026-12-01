@@ -1,0 +1,28 @@
+{%- assign rendered = include.markdown | markdownify -%}
+{%- assign quote = rendered | split: '<blockquote>' | slice: 1, 1 | first | split: '</blockquote>' | first -%}
+{%- assign heading_parts = rendered | split: '<h' -%}
+{%- assign story_parts = rendered | split: '【标题】' -%}
+{
+  "id": {{ include.id | jsonify }},
+  "lead": {{ quote | strip_html | strip | truncate: 240, '' | jsonify }},
+  "stories": [
+    {%- for story in story_parts offset: 1 limit: 5 -%}
+      {%- unless forloop.first -%},{%- endunless -%}
+      {{ story | split: '</strong>' | first | strip_html | normalize_whitespace | strip | truncate: 140, '' | jsonify }}
+    {%- endfor -%}
+  ],
+  "headings": [
+    {%- assign first_heading = true -%}
+    {%- for part in heading_parts offset: 1 limit: 21 -%}
+      {%- assign level = part | slice: 0, 1 -%}
+      {%- if '23456' contains level -%}
+        {%- assign closing = '</h' | append: level | append: '>' -%}
+        {%- assign heading = part | split: closing | first -%}
+        {%- assign opener = heading | split: '>' | first | append: '>' -%}
+        {%- unless first_heading -%},{%- endunless -%}
+        {%- assign first_heading = false -%}
+        {{ heading | remove_first: opener | strip_html | normalize_whitespace | strip | truncate: 140, '' | jsonify }}
+      {%- endif -%}
+    {%- endfor -%}
+  ]
+}

@@ -4,17 +4,22 @@
   {%- assign path_parts = entry.path | split: "/" -%}
   {%- assign extension = entry.path | split: "." | last -%}
   {%- if path_parts.size == 3 and path_parts.first == "articles" and extension == "md" and entry.title -%}
+    {%- assign note_keywords = entry.keywords | default: entry.tags | default: "" -%}
+    {%- if include.format == "keywords" and note_keywords != "" -%}
+      {%- continue -%}
+    {%- endif -%}
     {%- unless first_note -%},{%- endunless -%}
     {%- assign first_note = false -%}
     {%- assign slug = path_parts.last | remove: ".md" -%}
     {%- assign note_id = slug | prepend: "-" | prepend: path_parts[1] | prepend: "note-" -%}
     {%- if include.format == "search" -%}
       {"id":{{ note_id | jsonify }},"text":{{ entry.content | markdownify | strip_html | normalize_whitespace | strip | jsonify }}}
+    {%- elsif include.format == "keywords" -%}
+      {%- include article-keyword-topics.json id=note_id markdown=entry.content -%}
     {%- else -%}
       {
         "id": {{ note_id | jsonify }},
         "category": {{ path_parts[1] | jsonify }},
-        "subcategory": {{ entry.subcategory | jsonify }},
         "title": {{ entry.title | jsonify }},
         "summary": {{ entry.summary | default: "" | jsonify }},
         "date": {{ entry.date | date: "%Y-%m-%d" | default: "" | jsonify }},
