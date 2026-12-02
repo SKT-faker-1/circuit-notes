@@ -124,9 +124,12 @@ function keywordLink(term) {
   return link("keyword-link", "#keyword/" + encodeURIComponent(term), term);
 }
 
+function usesAutomaticKeywords(article) {
+  return (article.keywords ?? article.tags) == null;
+}
+
 function articleKeywords(article) {
-  const keywords = keywordList(article.keywords ?? article.tags);
-  if (keywords.length) return keywords;
+  if (!usesAutomaticKeywords(article)) return keywordList(article.keywords ?? article.tags);
   const hints = article.keywordTopics ?? keywordTopics.get(article.id);
   if (!hints && keywordState !== "ready") return [];
   if (!inferredKeywordCache.has(article.id)) inferredKeywordCache.set(article.id, inferredKeywords(article, hints));
@@ -158,8 +161,9 @@ function displayKeywords(panel, article) {
   const keywords = articleKeywords(article);
   const status = panel.querySelector(".reader-keyword-status");
   status.replaceChildren();
-  if (!keywords.length && keywordState === "loading") status.textContent = "正在加载…";
-  if (!keywords.length && keywordState === "error") {
+  const loadingAutomaticKeywords = usesAutomaticKeywords(article) && !keywords.length;
+  if (loadingAutomaticKeywords && keywordState === "loading") status.textContent = "正在加载…";
+  if (loadingAutomaticKeywords && keywordState === "error") {
     const retry = element("button", "secondary-button", "重试加载");
     retry.type = "button";
     retry.addEventListener("click", loadKeywords);
@@ -327,7 +331,7 @@ function showReadingPage(article, navigate) {
   const keywordStatus = element("div", "reader-keyword-status");
   keywordStatus.setAttribute("aria-live", "polite");
   keywords.append(element("span", "", "关键词"), keywordItems, keywordStatus);
-  if (!articleKeywords(article).length && keywordState === "idle") loadKeywords();
+  if (usesAutomaticKeywords(article) && !articleKeywords(article).length && keywordState === "idle") loadKeywords();
   displayKeywords(keywords, article);
   const outline = element("details", "reader-toc");
   outline.hidden = true;
@@ -567,7 +571,7 @@ async function loadKeywords() {
   keywordState = "loading";
   if (retrying) refreshKeywordViews();
   try {
-    const index = await fetchResource("articles-keywords.json?v=1", "json", 18000);
+    const index = await fetchResource("articles-keywords.json?v=2", "json", 18000);
     if (!Array.isArray(index)) throw new Error("Invalid keyword index");
     const decoder = document.createElement("textarea");
     const decodeText = value => {
@@ -625,7 +629,7 @@ async function loadArticles(firstVisit = false) {
   route(false, !firstVisit);
   if (searchDialog.open) renderSearch();
   try {
-    const readCatalog = () => fetchResource("articles-index.json?v=keywords-1", "json");
+    const readCatalog = () => fetchResource("articles-index.json?v=keywords-2", "json");
     const published = await readCatalog().catch(readCatalog);
     if (!Array.isArray(published)) throw new Error("Invalid article index");
     const ids = new Set(articles.map(article => article.id));

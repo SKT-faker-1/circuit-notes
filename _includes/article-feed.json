@@ -4,8 +4,11 @@
   {%- assign path_parts = entry.path | split: "/" -%}
   {%- assign extension = entry.path | split: "." | last -%}
   {%- if path_parts.size == 3 and path_parts.first == "articles" and extension == "md" and entry.title -%}
-    {%- assign note_keywords = entry.keywords | default: entry.tags | default: "" -%}
-    {%- if include.format == "keywords" and note_keywords != "" -%}
+    {%- assign note_keywords = entry.keywords -%}
+    {%- if note_keywords == nil -%}
+      {%- assign note_keywords = entry.tags | default: nil -%}
+    {%- endif -%}
+    {%- if include.format == "keywords" and note_keywords != nil -%}
       {%- continue -%}
     {%- endif -%}
     {%- unless first_note -%},{%- endunless -%}
@@ -23,7 +26,7 @@
         "title": {{ entry.title | jsonify }},
         "summary": {{ entry.summary | default: "" | jsonify }},
         "date": {{ entry.date | date: "%Y-%m-%d" | default: "" | jsonify }},
-        "keywords": {{ entry.keywords | default: entry.tags | jsonify }},
+        "keywords": {{ note_keywords | jsonify }},
         "bodyPath": {{ entry.url | remove_first: "/" | jsonify }}
       }
     {%- endif -%}
